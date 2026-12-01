@@ -20,6 +20,12 @@
   force = true
 
 [[redirects]]
+  from = "/api/tickets"
+  to = "/.netlify/functions/tickets"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200

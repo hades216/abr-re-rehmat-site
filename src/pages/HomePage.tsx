@@ -1,17 +1,22 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
+import { AirlineDealershipSection } from '../components/AirlineDealershipSection';
 import { BrandLogo } from '../components/BrandLogo';
+import { FlightTicketingDesk } from '../components/FlightTicketingDesk';
+import { InquiryForm } from '../components/InquiryForm';
 import type { AppRoute } from '../components/Navbar';
 import { IslamicAccent } from '../components/IslamicAccent';
 import { GoldLineReveal, Reveal } from '../components/Reveal';
 import { PackageCard } from '../components/PackageCard';
 import { UMRAH_PACKAGES, type OccupancyType, type UmrahPackage } from '../data/umrahPackages';
+import type { TicketSearchCriteria } from '../utils/ticketingLogic';
 
 interface HomePageProps {
   onNavigate: (route: AppRoute) => void;
   onInspectPackage: (packageId: UmrahPackage['id']) => void;
   onReservePackage: (packageId: UmrahPackage['id'], occupancy: OccupancyType) => void;
+  onSearchTickets: (criteria: TicketSearchCriteria, selectedFlightId?: string) => void;
 }
 
 const HERO_BACKDROPS = [
@@ -68,11 +73,25 @@ export const HomePage: React.FC<HomePageProps> = ({
   onNavigate,
   onInspectPackage,
   onReservePackage,
+  onSearchTickets,
 }) => {
   const heroBgRef = useRef<HTMLDivElement | null>(null);
   const flightImgRef = useRef<HTMLDivElement | null>(null);
+  const bookingSectionRef = useRef<HTMLElement | null>(null);
   const [activeSlide, setActiveSlide] = useState(0);
   const [failedSlides, setFailedSlides] = useState<Record<number, boolean>>({});
+  const [bookingPackageId, setBookingPackageId] =
+    useState<UmrahPackage['id']>('umrah-21-days');
+  const [bookingOccupancy, setBookingOccupancy] = useState<OccupancyType>('quad');
+
+  const handleHomeReservePackage = (
+    packageId: UmrahPackage['id'],
+    occupancy: OccupancyType
+  ) => {
+    setBookingPackageId(packageId);
+    setBookingOccupancy(occupancy);
+    bookingSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -274,11 +293,40 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <PackageCard
                   pkg={pkg}
                   onInspectPackage={onInspectPackage}
-                  onRequestReservation={onReservePackage}
+                  onRequestReservation={(pkgId, occ) => {
+                    onReservePackage(pkgId, occ);
+                    handleHomeReservePackage(pkgId, occ);
+                  }}
                 />
               </Reveal>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* 2A. Authorized Airlines Dealership Headline & Showcase */}
+      <AirlineDealershipSection onSelectCarrierRoute={onSearchTickets} />
+
+      {/* 2B. Air Ticketing Desk on Homepage */}
+      <section className="py-20 sm:py-24 bg-[#F9F7F2] islamic-lattice-light">
+        <div className="mx-auto max-w-7xl px-6 sm:px-8">
+          <Reveal className="max-w-2xl mb-10 sm:mb-12">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#C9A227]">
+              Air Ticketing
+            </p>
+            <h2 className="mt-3 font-display text-3xl sm:text-5xl font-semibold text-[#1C2220] leading-[1.15] text-balance">
+              Book Flights from Pakistan Worldwide
+            </h2>
+            <GoldLineReveal className="mt-5 max-w-xs" />
+            <p className="mt-5 text-base leading-relaxed text-[#1C2220]/75">
+              Compare Saudi Airways, Etihad Airways, PIA, Emirates, and Qatar Airways sectors from
+              Islamabad, Lahore, and Karachi—or proceed directly to reserve your air ticket.
+            </p>
+          </Reveal>
+
+          <Reveal delayMs={100}>
+            <FlightTicketingDesk onSearchAndBook={onSearchTickets} />
+          </Reveal>
         </div>
       </section>
 
@@ -340,57 +388,74 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* 4. Sanctuary Presence & Closing Consultation CTA */}
-      <section className="py-20 sm:py-28 bg-white">
+      {/* 4. Direct Umrah Booking Form on Homepage */}
+      <section
+        id="home-booking-form"
+        ref={bookingSectionRef}
+        className="py-20 sm:py-28 bg-white scroll-mt-20"
+      >
         <div className="mx-auto max-w-7xl px-6 sm:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <Reveal className="lg:col-span-6 grid grid-cols-2 gap-4 sm:gap-6">
-              <div className="aspect-[4/3] overflow-hidden rounded-sm bg-[#F5F1E8]">
-                <img
-                  src="/src/assets/images/makkah_sanctuary_view_1796154862509.jpg"
-                  alt="Masjid al-Haram marble courtyard colonnades in Makkah"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover"
-                />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
+            <Reveal className="lg:col-span-5 space-y-7">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="aspect-[4/3] overflow-hidden rounded-sm bg-[#F5F1E8]">
+                  <img
+                    src="/src/assets/images/makkah_sanctuary_view_1796154862509.jpg"
+                    alt="Masjid al-Haram marble courtyard colonnades in Makkah"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="aspect-[4/3] overflow-hidden rounded-sm bg-[#F5F1E8] mt-5">
+                  <img
+                    src="/src/assets/images/madinah_nabawi_courtyard_1796154862575.jpg"
+                    alt="Al-Masjid an-Nabawi Green Dome and canopies in Madinah"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
               </div>
-              <div className="aspect-[4/3] overflow-hidden rounded-sm bg-[#F5F1E8] mt-6 sm:mt-10">
-                <img
-                  src="/src/assets/images/madinah_nabawi_courtyard_1796154862575.jpg"
-                  alt="Al-Masjid an-Nabawi Green Dome and canopies in Madinah"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover"
-                />
+
+              <div>
+                <IslamicAccent tone="emerald" className="mb-5" />
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#C9A227]">
+                  Direct Pilgrimage Booking
+                </p>
+                <h2 className="mt-2 font-display text-3xl sm:text-4xl font-semibold text-[#1C2220] leading-[1.15] text-balance">
+                  Plan Your Family’s Umrah with Confidence
+                </h2>
+                <p className="mt-4 text-sm sm:text-base leading-relaxed text-[#1C2220]/75">
+                  Submit your booking request directly below to select between our 21-Days and
+                  15-Days Saudi Airways departures, confirm hotel proximity for elderly parents,
+                  and receive transparent PKR pricing with no hidden additions.
+                </p>
+
+                <div className="mt-6 pt-6 border-t border-[#0B3D2E]/10 flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('/about')}
+                    className="inline-flex items-center justify-center px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#0B3D2E] border border-[#0B3D2E]/25 hover:border-[#0B3D2E] hover:bg-[#F5F1E8] rounded-sm transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    About Our Agency
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('/contact')}
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#0B3D2E] hover:text-[#C9A227] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    <span>Islamabad Contact Desk</span>
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
               </div>
             </Reveal>
 
-            <Reveal delayMs={120} className="lg:col-span-6 lg:pl-6">
-              <IslamicAccent tone="emerald" className="mb-5" />
-              <h2 className="font-display text-3xl sm:text-5xl font-semibold text-[#1C2220] leading-[1.15] text-balance">
-                Plan Your Family’s Umrah with Confidence
-              </h2>
-              <p className="mt-5 text-base leading-relaxed text-[#1C2220]/75">
-                Speak directly with our Islamabad advisors to select between our 21-Days and
-                15-Days Saudi Airways departures, confirm hotel proximity for elderly parents,
-                and review transparent PKR pricing with no hidden additions.
-              </p>
-
-              <div className="mt-8 flex flex-col sm:flex-row gap-4">
-                <button
-                  type="button"
-                  onClick={() => onNavigate('/contact')}
-                  className="inline-flex items-center justify-center gap-2 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-white bg-[#0B3D2E] hover:bg-[#114D3B] rounded-sm transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B3D2E]"
-                >
-                  <span>Schedule Consultation</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('/about')}
-                  className="inline-flex items-center justify-center px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#0B3D2E] border border-[#0B3D2E]/25 hover:border-[#0B3D2E] hover:bg-[#F5F1E8] rounded-sm transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  About Our Agency
-                </button>
-              </div>
+            <Reveal delayMs={100} className="lg:col-span-7">
+              <InquiryForm
+                initialPackageId={bookingPackageId}
+                initialOccupancy={bookingOccupancy}
+                initialTravelersCount={2}
+              />
             </Reveal>
           </div>
         </div>

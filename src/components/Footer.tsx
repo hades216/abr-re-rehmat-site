@@ -52,6 +52,15 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               </li>
               <li>
                 <a
+                  href="/tickets"
+                  onClick={(e) => handleLinkClick(e, '/tickets')}
+                  className="hover:text-[#DFC36B] transition-colors"
+                >
+                  Book Tickets
+                </a>
+              </li>
+              <li>
+                <a
                   href="/about"
                   onClick={(e) => handleLinkClick(e, '/about')}
                   className="hover:text-[#DFC36B] transition-colors"
@@ -76,9 +85,11 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               Islamabad Consultation Desk
             </h3>
             <div className="space-y-2 text-sm text-white/80">
-              <p>Blue Area, Jinnah Avenue, Sector G-6/3, Islamabad, Pakistan</p>
-              <p className="tabular-nums">Telephone: +92 51 280 4120</p>
-              <p className="tabular-nums">WhatsApp Desk: +92 300 518 4120</p>
+              <p>
+                Office No. 10, 2nd Floor, Gulberg Icon 2, Gulberg Greens Block A, Islamabad, 44000,
+                Pakistan
+              </p>
+              <p className="tabular-nums">Telephone & WhatsApp: +92 308 0002945</p>
               <p>Email: reservations@abrekaramtravels.pk</p>
               <p className="text-white/60 pt-1">Monday – Saturday · 10:00 AM – 7:00 PM PKT</p>
             </div>

@@ -74,7 +74,8 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                       Islamabad Office
                     </h3>
                     <p className="mt-1 text-sm text-[#1C2220]/85 leading-relaxed">
-                      Blue Area, Jinnah Avenue, Sector G-6/3, Islamabad, Pakistan
+                      Office No. 10, 2nd Floor, Gulberg Icon 2, Gulberg Greens Block A,
+                      Islamabad, 44000, Pakistan
                     </p>
                   </div>
                 </div>
@@ -86,10 +87,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                       Telephone & WhatsApp
                     </h3>
                     <p className="mt-1 text-sm text-[#1C2220]/85 tabular-nums">
-                      Office: +92 51 280 4120
-                    </p>
-                    <p className="mt-0.5 text-sm text-[#1C2220]/85 tabular-nums">
-                      WhatsApp: +92 300 518 4120
+                      Office / WhatsApp: +92 308 0002945
                     </p>
                   </div>
                 </div>

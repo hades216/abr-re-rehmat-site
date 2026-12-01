@@ -1,3 +1,4 @@
 /api/inquiries /.netlify/functions/inquiries 200!
 /api/packages /.netlify/functions/packages 200!
+/api/tickets /.netlify/functions/tickets 200!
 /* /index.html 200

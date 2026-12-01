@@ -48,11 +48,33 @@
   will-change: transform;
 }
 
+@keyframes dealershipBulletin {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-dealership-bulletin {
+  display: flex;
+  width: max-content;
+  animation: dealershipBulletin 34s linear infinite;
+  will-change: transform;
+}
+
+.group:hover .animate-dealership-bulletin,
+.group:focus-within .animate-dealership-bulletin {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .animate-hero-zoom {
+  .animate-hero-zoom,
+  .animate-dealership-bulletin {
     animation: none;
   }
 }

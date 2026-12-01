@@ -3,8 +3,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 import express, { type Request, type Response } from 'express';
+import { SCHEDULED_FLIGHTS } from './src/data/flightRoutes.ts';
 import { UMRAH_PACKAGES } from './src/data/umrahPackages.ts';
 import { generateReferenceCode, validateInquiry } from './src/utils/inquiryLogic.ts';
+import {
+  generateTicketReferenceCode,
+  validateTicketBooking,
+} from './src/utils/ticketingLogic.ts';
 
 dotenv.config();
 
@@ -12,6 +17,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const DATA_DIR = path.join(__dirname, 'data');
 const INQUIRIES_FILE = path.join(DATA_DIR, 'inquiries.json');
+const TICKETS_FILE = path.join(DATA_DIR, 'ticket_bookings.json');
 
 interface StoredInquiry {
   referenceCode: string;
@@ -29,11 +35,33 @@ interface StoredInquiry {
   estimatedTotalPkr: number;
 }
 
-async function persistInquiry(record: StoredInquiry): Promise<void> {
+interface StoredTicketBooking {
+  referenceCode: string;
+  createdAt: string;
+  passengerName: string;
+  passportNumber: string;
+  email: string;
+  phone: string;
+  origin: string;
+  destination: string;
+  tripType: string;
+  departureDate: string;
+  returnDate: string;
+  adults: number;
+  children: number;
+  cabinClass: string;
+  flightId: string;
+  airline: string;
+  flightNumber: string;
+  notes: string;
+  totalFarePkr: number;
+}
+
+async function appendJsonRecord<T>(filePath: string, record: T): Promise<void> {
   await fs.mkdir(DATA_DIR, { recursive: true });
-  let existing: StoredInquiry[] = [];
+  let existing: T[] = [];
   try {
-    const raw = await fs.readFile(INQUIRIES_FILE, 'utf-8');
+    const raw = await fs.readFile(filePath, 'utf-8');
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed)) {
       existing = parsed;
@@ -42,7 +70,7 @@ async function persistInquiry(record: StoredInquiry): Promise<void> {
     existing = [];
   }
   existing.push(record);
-  await fs.writeFile(INQUIRIES_FILE, JSON.stringify(existing, null, 2), 'utf-8');
+  await fs.writeFile(filePath, JSON.stringify(existing, null, 2), 'utf-8');
 }
 
 async function startServer() {
@@ -58,6 +86,10 @@ async function startServer() {
 
   app.get('/api/packages', (_req: Request, res: Response) => {
     res.json({ packages: UMRAH_PACKAGES });
+  });
+
+  app.get('/api/tickets', (_req: Request, res: Response) => {
+    res.json({ flights: SCHEDULED_FLIGHTS });
   });
 
   app.post('/api/inquiries', async (req: Request, res: Response) => {
@@ -78,7 +110,7 @@ async function startServer() {
         ...validation.sanitized,
       };
 
-      await persistInquiry(record);
+      await appendJsonRecord(INQUIRIES_FILE, record);
 
       res.status(201).json({
         referenceCode,
@@ -89,6 +121,39 @@ async function startServer() {
       console.error('Failed to process inquiry:', error);
       res.status(500).json({
         message: 'Unable to save consultation request. Please try again shortly.',
+      });
+    }
+  });
+
+  app.post('/api/tickets', async (req: Request, res: Response) => {
+    try {
+      const validation = validateTicketBooking(req.body ?? {});
+      if (!validation.valid || !validation.sanitized) {
+        res.status(400).json({
+          message: 'Please review the highlighted passenger or flight fields.',
+          errors: validation.errors,
+        });
+        return;
+      }
+
+      const referenceCode = generateTicketReferenceCode();
+      const record: StoredTicketBooking = {
+        referenceCode,
+        createdAt: new Date().toISOString(),
+        ...validation.sanitized,
+      };
+
+      await appendJsonRecord(TICKETS_FILE, record);
+
+      res.status(201).json({
+        referenceCode,
+        status: 'received',
+        booking: record,
+      });
+    } catch (error) {
+      console.error('Failed to process ticket booking:', error);
+      res.status(500).json({
+        message: 'Unable to record your ticket reservation right now. Please try again.',
       });
     }
   });
