@@ -5,8 +5,26 @@ import {
 } from '../data/flightRoutes.ts';
 import { formatPkr } from './inquiryLogic.ts';
 
-export type TripType = 'return' | 'one-way';
+export type TripType = 'return' | 'one-way' | 'multi-city';
 export type CabinClass = 'economy' | 'business';
+
+export interface MultiCityLeg {
+  id: string;
+  origin: string;
+  destination: string;
+  departureDate: string;
+  flightId?: string;
+}
+
+export interface SanitizedMultiCityLeg {
+  id: string;
+  origin: string;
+  destination: string;
+  departureDate: string;
+  flightId: string;
+  airline: string;
+  flightNumber: string;
+}
 
 export interface TicketSearchCriteria {
   origin: string;
@@ -16,12 +34,15 @@ export interface TicketSearchCriteria {
   returnDate: string;
   adults: number;
   children: number;
+  infants: number;
   cabinClass: CabinClass;
+  multiCityLegs?: MultiCityLeg[];
 }
 
 export interface TicketFareBreakdown {
   perAdultPkr: number;
   perChildPkr: number;
+  perInfantPkr: number;
   subtotalPkr: number;
   taxesAndFeesPkr: number;
   totalPkr: number;
@@ -41,10 +62,12 @@ export interface TicketBookingInput {
   returnDate?: string;
   adults: number;
   children: number;
+  infants?: number;
   cabinClass: string;
   flightId: string;
   airline: string;
   flightNumber: string;
+  multiCityLegs?: MultiCityLeg[];
   notes?: string;
 }
 
@@ -60,10 +83,12 @@ export interface SanitizedTicketBooking {
   returnDate: string;
   adults: number;
   children: number;
+  infants: number;
   cabinClass: CabinClass;
   flightId: string;
   airline: string;
   flightNumber: string;
+  multiCityLegs?: SanitizedMultiCityLeg[];
   notes: string;
   totalFarePkr: number;
 }
@@ -74,35 +99,66 @@ export interface TicketValidationResult {
   sanitized?: SanitizedTicketBooking;
 }
 
+export const DEFAULT_MULTI_CITY_LEGS: MultiCityLeg[] = [
+  { id: 'leg-1', origin: 'ISB', destination: 'DXB', departureDate: '2027-01-12' },
+  { id: 'leg-2', origin: 'DXB', destination: 'JED', departureDate: '2027-01-16' },
+];
+
 export function computeTicketFareBreakdown(
   baseOneWayEconomyPkr: number,
   tripType: TripType,
   cabinClass: CabinClass,
   adults: number,
-  children: number
+  children: number,
+  infants = 0
 ): TicketFareBreakdown {
   const safeAdults = Math.min(9, Math.max(1, Math.trunc(adults || 1)));
   const safeChildren = Math.min(6, Math.max(0, Math.trunc(children || 0)));
+  const safeInfants = Math.min(safeAdults, Math.min(4, Math.max(0, Math.trunc(infants || 0))));
 
   const cabinMultiplier = cabinClass === 'business' ? 2.45 : 1;
   const tripMultiplier = tripType === 'return' ? 1.85 : 1;
 
   const perAdultPkr = Math.round(baseOneWayEconomyPkr * cabinMultiplier * tripMultiplier);
   const perChildPkr = Math.round(perAdultPkr * 0.75);
+  const perInfantPkr = Math.round(perAdultPkr * 0.15);
 
-  const subtotalPkr = perAdultPkr * safeAdults + perChildPkr * safeChildren;
+  const subtotalPkr =
+    perAdultPkr * safeAdults + perChildPkr * safeChildren + perInfantPkr * safeInfants;
   const taxesAndFeesPkr = Math.round(subtotalPkr * 0.08);
   const totalPkr = subtotalPkr + taxesAndFeesPkr;
 
   return {
     perAdultPkr,
     perChildPkr,
+    perInfantPkr,
     subtotalPkr,
     taxesAndFeesPkr,
     totalPkr,
     formattedPerAdult: formatPkr(perAdultPkr),
     formattedTotal: formatPkr(totalPkr),
   };
+}
+
+export function computeMultiCityFareBreakdown(
+  baseLegOneWayEconomyPkrList: number[],
+  cabinClass: CabinClass,
+  adults: number,
+  children: number,
+  infants = 0
+): TicketFareBreakdown {
+  const combinedBase = baseLegOneWayEconomyPkrList.reduce(
+    (sum, fare) => sum + (Number.isFinite(fare) && fare > 0 ? fare : 0),
+    0
+  );
+  return computeTicketFareBreakdown(
+    combinedBase,
+    'multi-city',
+    cabinClass,
+    adults,
+    children,
+    infants
+  );
 }
 
 export function findMatchingFlights(origin: string, destination: string): FlightRouteOption[] {
@@ -160,6 +216,21 @@ export function findMatchingFlights(origin: string, destination: string): Flight
   ];
 }
 
+export function formatTravelersSummary(
+  adults: number,
+  children: number,
+  infants = 0
+): string {
+  const parts: string[] = [`${adults} ${adults === 1 ? 'Adult' : 'Adults'}`];
+  if (children > 0) {
+    parts.push(`${children} ${children === 1 ? 'Child' : 'Children'}`);
+  }
+  if (infants > 0) {
+    parts.push(`${infants} ${infants === 1 ? 'Infant' : 'Infants'}`);
+  }
+  return parts.join(', ');
+}
+
 export function validateTicketBooking(
   input: Partial<TicketBookingInput>
 ): TicketValidationResult {
@@ -187,6 +258,120 @@ export function validateTicketBooking(
   }
 
   const validCodes = new Set(AIRPORTS.map((a) => a.code));
+  const tripType: TripType =
+    input.tripType === 'one-way'
+      ? 'one-way'
+      : input.tripType === 'multi-city'
+        ? 'multi-city'
+        : 'return';
+  const cabinClass: CabinClass = input.cabinClass === 'business' ? 'business' : 'economy';
+
+  const adults = Number(input.adults);
+  const children = Number(input.children ?? 0);
+  const infants = Number(input.infants ?? 0);
+
+  if (!Number.isInteger(adults) || adults < 1 || adults > 9) {
+    errors.adults = 'Adults must be between 1 and 9.';
+  }
+  if (!Number.isInteger(children) || children < 0 || children > 6) {
+    errors.children = 'Children must be between 0 and 6.';
+  }
+  if (!Number.isInteger(infants) || infants < 0 || infants > 4) {
+    errors.infants = 'Infants must be between 0 and 4.';
+  } else if (Number.isInteger(adults) && infants > adults) {
+    errors.infants = 'Number of lap infants cannot exceed accompanying adults.';
+  }
+
+  if (tripType === 'multi-city') {
+    const rawLegs = Array.isArray(input.multiCityLegs) ? input.multiCityLegs : [];
+    if (rawLegs.length < 2 || rawLegs.length > 4) {
+      errors.multiCityLegs = 'Multi-city itineraries require between 2 and 4 flight legs.';
+      return { valid: false, errors };
+    }
+
+    const sanitizedLegs: SanitizedMultiCityLeg[] = [];
+    const legFares: number[] = [];
+    let prevDate = '';
+
+    rawLegs.forEach((leg, index) => {
+      const legOrigin = (leg.origin ?? '').trim().toUpperCase();
+      const legDest = (leg.destination ?? '').trim().toUpperCase();
+      const legDate = (leg.departureDate ?? '').trim();
+
+      if (!validCodes.has(legOrigin) || !validCodes.has(legDest) || legOrigin === legDest) {
+        errors.multiCityLegs = `Flight ${index + 1} requires distinct departure and destination airports.`;
+        return;
+      }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(legDate)) {
+        errors.multiCityLegs = `Flight ${index + 1} requires a valid departure date.`;
+        return;
+      }
+      if (prevDate && legDate < prevDate) {
+        errors.multiCityLegs = `Flight ${index + 1} date cannot be earlier than Flight ${index}.`;
+        return;
+      }
+      prevDate = legDate;
+
+      const matching = findMatchingFlights(legOrigin, legDest);
+      const picked = matching.find((f) => f.id === leg.flightId) ?? matching[0];
+      if (!picked) {
+        errors.multiCityLegs = `No available carrier schedule found for Flight ${index + 1}.`;
+        return;
+      }
+
+      legFares.push(picked.baseOneWayEconomyPkr);
+      sanitizedLegs.push({
+        id: leg.id || `leg-${index + 1}`,
+        origin: legOrigin,
+        destination: legDest,
+        departureDate: legDate,
+        flightId: picked.id,
+        airline: picked.airline,
+        flightNumber: picked.flightNumber,
+      });
+    });
+
+    if (Object.keys(errors).length > 0 || sanitizedLegs.length < 2) {
+      return { valid: false, errors };
+    }
+
+    const breakdown = computeMultiCityFareBreakdown(
+      legFares,
+      cabinClass,
+      adults,
+      children,
+      infants
+    );
+
+    const uniqueAirlines = Array.from(new Set(sanitizedLegs.map((l) => l.airline)));
+
+    return {
+      valid: true,
+      errors: {},
+      sanitized: {
+        passengerName,
+        passportNumber,
+        email,
+        phone,
+        origin: sanitizedLegs[0].origin,
+        destination: sanitizedLegs[sanitizedLegs.length - 1].destination,
+        tripType: 'multi-city',
+        departureDate: sanitizedLegs[0].departureDate,
+        returnDate: '',
+        adults,
+        children,
+        infants,
+        cabinClass,
+        flightId: sanitizedLegs.map((l) => l.flightId).join('+'),
+        airline: uniqueAirlines.join(' / '),
+        flightNumber: sanitizedLegs.map((l) => l.flightNumber).join(' · '),
+        multiCityLegs: sanitizedLegs,
+        notes: (input.notes ?? '').trim().slice(0, 500),
+        totalFarePkr: breakdown.totalPkr,
+      },
+    };
+  }
+
   const origin = (input.origin ?? '').trim().toUpperCase();
   const destination = (input.destination ?? '').trim().toUpperCase();
 
@@ -196,9 +381,6 @@ export function validateTicketBooking(
   if (!validCodes.has(destination) || destination === origin) {
     errors.destination = 'Please select a destination different from departure.';
   }
-
-  const tripType: TripType = input.tripType === 'one-way' ? 'one-way' : 'return';
-  const cabinClass: CabinClass = input.cabinClass === 'business' ? 'business' : 'economy';
 
   const departureDate = (input.departureDate ?? '').trim();
   const returnDate = (input.returnDate ?? '').trim();
@@ -213,18 +395,8 @@ export function validateTicketBooking(
     }
   }
 
-  const adults = Number(input.adults);
-  const children = Number(input.children ?? 0);
-  if (!Number.isInteger(adults) || adults < 1 || adults > 9) {
-    errors.adults = 'Adults must be between 1 and 9.';
-  }
-  if (!Number.isInteger(children) || children < 0 || children > 6) {
-    errors.children = 'Children must be between 0 and 6.';
-  }
-
   const matching = findMatchingFlights(origin, destination);
-  const flight =
-    matching.find((f) => f.id === input.flightId) ?? matching[0];
+  const flight = matching.find((f) => f.id === input.flightId) ?? matching[0];
 
   if (!flight) {
     errors.flightId = 'Please choose an available flight for this sector.';
@@ -239,7 +411,8 @@ export function validateTicketBooking(
     tripType,
     cabinClass,
     adults,
-    children
+    children,
+    infants
   );
 
   return {
@@ -257,6 +430,7 @@ export function validateTicketBooking(
       returnDate: tripType === 'return' ? returnDate : '',
       adults,
       children,
+      infants,
       cabinClass,
       flightId: flight.id,
       airline: flight.airline,

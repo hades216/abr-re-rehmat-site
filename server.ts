@@ -22,6 +22,9 @@ const TICKETS_FILE = path.join(DATA_DIR, 'ticket_bookings.json');
 interface StoredInquiry {
   referenceCode: string;
   createdAt: string;
+  serviceType: string;
+  serviceLabel: string;
+  serviceOption: string;
   fullName: string;
   email: string;
   phone: string;
@@ -49,10 +52,20 @@ interface StoredTicketBooking {
   returnDate: string;
   adults: number;
   children: number;
+  infants: number;
   cabinClass: string;
   flightId: string;
   airline: string;
   flightNumber: string;
+  multiCityLegs?: Array<{
+    id: string;
+    origin: string;
+    destination: string;
+    departureDate: string;
+    flightId: string;
+    airline: string;
+    flightNumber: string;
+  }>;
   notes: string;
   totalFarePkr: number;
 }

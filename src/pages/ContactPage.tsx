@@ -1,20 +1,23 @@
 import React, { useEffect } from 'react';
-import { Clock, Mail, MapPin, Phone } from 'lucide-react';
+import { Building2, Clock, Mail, MapPin, Phone } from 'lucide-react';
 import { IslamicAccent } from '../components/IslamicAccent';
 import { InquiryForm } from '../components/InquiryForm';
 import { Reveal } from '../components/Reveal';
+import { COMPANY_INFO, REGIONAL_OFFICES, type ServiceCategoryId } from '../data/companyInfo';
 import type { OccupancyType, UmrahPackage } from '../data/umrahPackages';
 
 interface ContactPageProps {
   prefillPackageId: UmrahPackage['id'];
   prefillOccupancy: OccupancyType;
   prefillTravelersCount: number;
+  prefillService?: ServiceCategoryId;
 }
 
 export const ContactPage: React.FC<ContactPageProps> = ({
   prefillPackageId,
   prefillOccupancy,
   prefillTravelersCount,
+  prefillService = 'umrah-packages',
 }) => {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -37,11 +40,11 @@ export const ContactPage: React.FC<ContactPageProps> = ({
           <div className="max-w-3xl">
             <IslamicAccent tone="gold" className="mb-5" />
             <h1 className="font-display text-4xl sm:text-6xl font-semibold text-white leading-[1.1] text-balance">
-              Contact Our Islamabad Desk
+              Contact {COMPANY_INFO.officeName}
             </h1>
             <p className="mt-5 text-base sm:text-lg leading-relaxed text-white/85">
-              Speak with an Umrah advisor for current Saudi Airways seat schedules from Islamabad
-              to Jeddah, hotel confirmation options, and family group arrangements.
+              Speak directly with our Islamabad Head Office or regional branch advisors for Air
+              Tickets, Umrah Packages, Hotel Booking, Tour Packages, Travel Insurance, and Ziyarats.
             </p>
           </div>
         </div>
@@ -49,7 +52,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
 
       {/* Contact Grid */}
       <section className="py-16 sm:py-24">
-        <div className="mx-auto max-w-7xl px-6 sm:px-8">
+        <div className="mx-auto max-w-7xl px-6 sm:px-8 space-y-14">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
             {/* Direct Contact Details */}
             <Reveal className="lg:col-span-5 space-y-8">
@@ -58,11 +61,14 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                   Direct Channels
                 </p>
                 <h2 className="mt-2 font-display text-3xl font-semibold text-[#1C2220]">
-                  ABR E KARAM INTERNATIONAL TRAVELS
+                  {COMPANY_INFO.officeName}
                 </h2>
+                <p className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-[#0B3D2E]/75">
+                  {COMPANY_INFO.brandTitle}
+                </p>
                 <p className="mt-3 text-sm leading-relaxed text-[#1C2220]/75">
-                  In-person consultations in Islamabad and telephone assistance across Pakistan
-                  for families and individual pilgrims.
+                  In-person consultations at Gulberg Greens, Islamabad and dedicated regional branch
+                  support across Punjab and Azad Kashmir.
                 </p>
               </div>
 
@@ -71,11 +77,10 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                   <MapPin className="w-5 h-5 text-[#C9A227] shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
                     <h3 className="text-xs font-semibold uppercase tracking-wider text-[#0B3D2E]">
-                      Islamabad Office
+                      Head Office Address
                     </h3>
                     <p className="mt-1 text-sm text-[#1C2220]/85 leading-relaxed">
-                      Office No. 10, 2nd Floor, Gulberg Icon 2, Gulberg Greens Block A,
-                      Islamabad, 44000, Pakistan
+                      {COMPANY_INFO.headOfficeAddress}
                     </p>
                   </div>
                 </div>
@@ -86,9 +91,14 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                     <h3 className="text-xs font-semibold uppercase tracking-wider text-[#0B3D2E]">
                       Telephone & WhatsApp
                     </h3>
-                    <p className="mt-1 text-sm text-[#1C2220]/85 tabular-nums">
-                      Office / WhatsApp: +92 308 0002945
-                    </p>
+                    <div className="mt-1 text-sm text-[#1C2220]/85 tabular-nums space-y-1">
+                      <a href="tel:+923080002945" className="block hover:text-[#0B3D2E]">
+                        Primary Desk: {COMPANY_INFO.phones[0]}
+                      </a>
+                      <a href="tel:+923097862945" className="block hover:text-[#0B3D2E]">
+                        Reservations & Aviation: {COMPANY_INFO.phones[1]}
+                      </a>
+                    </div>
                   </div>
                 </div>
 
@@ -96,11 +106,22 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                   <Mail className="w-5 h-5 text-[#C9A227] shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
                     <h3 className="text-xs font-semibold uppercase tracking-wider text-[#0B3D2E]">
-                      Reservations Email
+                      Official Emails
                     </h3>
-                    <p className="mt-1 text-sm text-[#1C2220]/85">
-                      reservations@abrekaramtravels.pk
-                    </p>
+                    <div className="mt-1 text-sm text-[#1C2220]/85 break-words space-y-1">
+                      <a
+                        href={`mailto:${COMPANY_INFO.emails[0]}`}
+                        className="block hover:text-[#0B3D2E]"
+                      >
+                        {COMPANY_INFO.emails[0]}
+                      </a>
+                      <a
+                        href={`mailto:${COMPANY_INFO.emails[1]}`}
+                        className="block hover:text-[#0B3D2E]"
+                      >
+                        {COMPANY_INFO.emails[1]}
+                      </a>
+                    </div>
                   </div>
                 </div>
 
@@ -110,23 +131,57 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                     <h3 className="text-xs font-semibold uppercase tracking-wider text-[#0B3D2E]">
                       Consultation Hours
                     </h3>
-                    <p className="mt-1 text-sm text-[#1C2220]/85">
-                      Monday – Saturday · 10:00 AM – 7:00 PM PKT
-                    </p>
+                    <p className="mt-1 text-sm text-[#1C2220]/85">{COMPANY_INFO.officeHours}</p>
                   </div>
                 </div>
               </div>
             </Reveal>
 
-            {/* Interactive Inquiry Form */}
+            {/* Interactive Service Consultation Form */}
             <Reveal delayMs={100} className="lg:col-span-7">
               <InquiryForm
+                initialServiceType={prefillService}
                 initialPackageId={prefillPackageId}
                 initialOccupancy={prefillOccupancy}
                 initialTravelersCount={prefillTravelersCount}
               />
             </Reveal>
           </div>
+
+          {/* Regional Offices Grid */}
+          <Reveal className="bg-white border border-[#0B3D2E]/12 rounded-sm p-7 sm:p-9">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#0B3D2E]/10">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#C9A227]">
+                  Branch Network
+                </p>
+                <h2 className="mt-1.5 font-display text-3xl font-semibold text-[#1C2220]">
+                  Regional Offices Across Punjab & Azad Kashmir
+                </h2>
+              </div>
+              <div className="flex items-center gap-2 text-xs text-[#0B3D2E] font-medium">
+                <Building2 className="w-4 h-4 text-[#C9A227]" aria-hidden="true" />
+                <span>Central Helpline: {COMPANY_INFO.phones[0]}</span>
+              </div>
+            </div>
+
+            <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {REGIONAL_OFFICES.map((office) => (
+                <div
+                  key={office.city}
+                  className="p-5 bg-[#F9F7F2] border border-[#0B3D2E]/12 rounded-sm space-y-1.5"
+                >
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#C9A227]">
+                    {office.region}
+                  </p>
+                  <h3 className="font-display text-2xl font-semibold text-[#1C2220]">
+                    {office.city}
+                  </h3>
+                  <p className="text-xs text-[#1C2220]/70">{office.role}</p>
+                </div>
+              ))}
+            </div>
+          </Reveal>
         </div>
       </section>
     </div>

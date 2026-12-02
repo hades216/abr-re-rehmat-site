@@ -5,17 +5,24 @@ import {
   CheckCircle2,
   Luggage,
   Plane,
+  Plus,
   ShieldCheck,
+  Trash2,
 } from 'lucide-react';
 import { IslamicAccent } from '../components/IslamicAccent';
 import { GoldLineReveal, Reveal } from '../components/Reveal';
 import { AIRPORTS, getAirportByCode } from '../data/flightRoutes';
 import { formatPkr } from '../utils/inquiryLogic';
 import {
+  computeMultiCityFareBreakdown,
   computeTicketFareBreakdown,
+  DEFAULT_MULTI_CITY_LEGS,
   findMatchingFlights,
+  formatTravelersSummary,
   validateTicketBooking,
   type CabinClass,
+  type MultiCityLeg,
+  type SanitizedMultiCityLeg,
   type TicketSearchCriteria,
   type TripType,
 } from '../utils/ticketingLogic';
@@ -36,6 +43,7 @@ interface TicketConfirmation {
   cabinClass: CabinClass;
   departureDate: string;
   returnDate: string;
+  multiCityLegs?: SanitizedMultiCityLeg[];
   travelersLabel: string;
   formattedTotal: string;
 }
@@ -60,17 +68,31 @@ export const TicketsPage: React.FC<TicketsPageProps> = ({
   const [returnDate, setReturnDate] = useState<string>(
     initialCriteria?.returnDate ?? '2027-02-02'
   );
+  const [multiCityLegs, setMultiCityLegs] = useState<MultiCityLeg[]>(
+    initialCriteria?.multiCityLegs && initialCriteria.multiCityLegs.length >= 2
+      ? initialCriteria.multiCityLegs
+      : DEFAULT_MULTI_CITY_LEGS
+  );
   const [adults, setAdults] = useState<number>(initialCriteria?.adults ?? 2);
   const [children, setChildren] = useState<number>(initialCriteria?.children ?? 0);
+  const [infants, setInfants] = useState<number>(initialCriteria?.infants ?? 0);
 
   const matchingFlights = useMemo(
-    () => findMatchingFlights(origin, destination),
-    [origin, destination]
+    () => (tripType === 'multi-city' ? [] : findMatchingFlights(origin, destination)),
+    [origin, destination, tripType]
   );
 
   const [selectedFlightId, setSelectedFlightId] = useState<string>(
     initialFlightId ?? matchingFlights[0]?.id ?? ''
   );
+
+  const multiCityLegOptions = useMemo(() => {
+    return multiCityLegs.map((leg) => {
+      const options = findMatchingFlights(leg.origin, leg.destination);
+      const selected = options.find((o) => o.id === leg.flightId) ?? options[0] ?? null;
+      return { leg, options, selected };
+    });
+  }, [multiCityLegs]);
 
   const [passengerName, setPassengerName] = useState('');
   const [passportNumber, setPassportNumber] = useState('');
@@ -89,26 +111,59 @@ export const TicketsPage: React.FC<TicketsPageProps> = ({
   }, []);
 
   useEffect(() => {
-    if (!matchingFlights.some((f) => f.id === selectedFlightId)) {
+    if (tripType !== 'multi-city' && !matchingFlights.some((f) => f.id === selectedFlightId)) {
       setSelectedFlightId(matchingFlights[0]?.id ?? '');
     }
-  }, [matchingFlights, selectedFlightId]);
+  }, [matchingFlights, selectedFlightId, tripType]);
 
   const selectedFlight =
     matchingFlights.find((f) => f.id === selectedFlightId) ?? matchingFlights[0];
 
-  const fareBreakdown = selectedFlight
-    ? computeTicketFareBreakdown(
-        selectedFlight.baseOneWayEconomyPkr,
-        tripType,
+  const multiCityAllValid =
+    tripType === 'multi-city' &&
+    multiCityLegOptions.every((entry) => entry.selected !== null);
+
+  const fareBreakdown = useMemo(() => {
+    if (tripType === 'multi-city') {
+      if (!multiCityAllValid) return null;
+      return computeMultiCityFareBreakdown(
+        multiCityLegOptions.map((entry) => entry.selected!.baseOneWayEconomyPkr),
         cabinClass,
         adults,
-        children
-      )
-    : null;
+        children,
+        infants
+      );
+    }
+    if (!selectedFlight) return null;
+    return computeTicketFareBreakdown(
+      selectedFlight.baseOneWayEconomyPkr,
+      tripType,
+      cabinClass,
+      adults,
+      children,
+      infants
+    );
+  }, [
+    tripType,
+    multiCityAllValid,
+    multiCityLegOptions,
+    selectedFlight,
+    cabinClass,
+    adults,
+    children,
+    infants,
+  ]);
 
   const originAirport = getAirportByCode(origin);
   const destinationAirport = getAirportByCode(destination);
+  const travelersSummary = formatTravelersSummary(adults, children, infants);
+
+  const handleAdultsChange = (nextAdults: number) => {
+    setAdults(nextAdults);
+    if (infants > nextAdults) {
+      setInfants(nextAdults);
+    }
+  };
 
   const handleSelectFlight = (flightId: string) => {
     setSelectedFlightId(flightId);
@@ -121,12 +176,56 @@ export const TicketsPage: React.FC<TicketsPageProps> = ({
     setDestination(origin);
   };
 
+  const handleUpdateLeg = (
+    index: number,
+    patch: Partial<Pick<MultiCityLeg, 'origin' | 'destination' | 'departureDate' | 'flightId'>>
+  ) => {
+    setMultiCityLegs((prev) =>
+      prev.map((leg, i) => (i === index ? { ...leg, ...patch } : leg))
+    );
+  };
+
+  const handleSwapLeg = (index: number) => {
+    setMultiCityLegs((prev) =>
+      prev.map((leg, i) =>
+        i === index
+          ? { ...leg, origin: leg.destination, destination: leg.origin, flightId: undefined }
+          : leg
+      )
+    );
+  };
+
+  const handleAddLeg = () => {
+    if (multiCityLegs.length >= 4) return;
+    const lastLeg = multiCityLegs[multiCityLegs.length - 1];
+    const nextOrigin = lastLeg?.destination || 'JED';
+    const nextDest = nextOrigin === 'ISB' ? 'DXB' : 'ISB';
+    setMultiCityLegs((prev) => [
+      ...prev,
+      {
+        id: `leg-${prev.length + 1}-${Date.now()}`,
+        origin: nextOrigin,
+        destination: nextDest,
+        departureDate: '2027-01-28',
+      },
+    ]);
+  };
+
+  const handleRemoveLeg = (index: number) => {
+    if (multiCityLegs.length <= 2) return;
+    setMultiCityLegs((prev) => prev.filter((_, i) => i !== index));
+  };
+
   const handleSubmitBooking = async (e: React.FormEvent) => {
     e.preventDefault();
     setServerError('');
 
-    if (!selectedFlight) {
+    if (tripType !== 'multi-city' && !selectedFlight) {
       setServerError('Please select a valid departure and destination route.');
+      return;
+    }
+    if (tripType === 'multi-city' && !multiCityAllValid) {
+      setServerError('Please ensure every multi-city flight sector has valid distinct airports.');
       return;
     }
 
@@ -135,17 +234,29 @@ export const TicketsPage: React.FC<TicketsPageProps> = ({
       passportNumber,
       email,
       phone,
-      origin,
-      destination,
+      origin: tripType === 'multi-city' ? multiCityLegs[0].origin : origin,
+      destination:
+        tripType === 'multi-city'
+          ? multiCityLegs[multiCityLegs.length - 1].destination
+          : destination,
       tripType,
-      departureDate,
+      departureDate:
+        tripType === 'multi-city' ? multiCityLegs[0].departureDate : departureDate,
       returnDate: tripType === 'return' ? returnDate : '',
       adults,
       children,
+      infants,
       cabinClass,
-      flightId: selectedFlight.id,
-      airline: selectedFlight.airline,
-      flightNumber: selectedFlight.flightNumber,
+      flightId: selectedFlight?.id ?? 'multi-city',
+      airline: selectedFlight?.airline ?? 'Multi-Carrier',
+      flightNumber: selectedFlight?.flightNumber ?? 'Multi-City',
+      multiCityLegs:
+        tripType === 'multi-city'
+          ? multiCityLegOptions.map((entry) => ({
+              ...entry.leg,
+              flightId: entry.selected?.id,
+            }))
+          : undefined,
       notes,
     });
 
@@ -175,29 +286,28 @@ export const TicketsPage: React.FC<TicketsPageProps> = ({
         return;
       }
 
+      const s = validation.sanitized;
+      const routeLabel =
+        s.tripType === 'multi-city' && s.multiCityLegs
+          ? s.multiCityLegs.map((l) => `${l.origin}→${l.destination}`).join(' · ')
+          : `${originAirport?.city ?? origin} (${origin}) → ${
+              destinationAirport?.city ?? destination
+            } (${destination})`;
+
       setConfirmation({
         referenceCode: payload.referenceCode,
-        passengerName: validation.sanitized.passengerName,
-        passportNumber: validation.sanitized.passportNumber,
-        routeLabel: `${originAirport?.city ?? origin} (${origin}) → ${
-          destinationAirport?.city ?? destination
-        } (${destination})`,
-        airline: validation.sanitized.airline,
-        flightNumber: validation.sanitized.flightNumber,
-        tripType: validation.sanitized.tripType,
-        cabinClass: validation.sanitized.cabinClass,
-        departureDate: validation.sanitized.departureDate,
-        returnDate: validation.sanitized.returnDate,
-        travelersLabel: `${validation.sanitized.adults} ${
-          validation.sanitized.adults === 1 ? 'Adult' : 'Adults'
-        }${
-          validation.sanitized.children > 0
-            ? `, ${validation.sanitized.children} ${
-                validation.sanitized.children === 1 ? 'Child' : 'Children'
-              }`
-            : ''
-        }`,
-        formattedTotal: formatPkr(validation.sanitized.totalFarePkr),
+        passengerName: s.passengerName,
+        passportNumber: s.passportNumber,
+        routeLabel,
+        airline: s.airline,
+        flightNumber: s.flightNumber,
+        tripType: s.tripType,
+        cabinClass: s.cabinClass,
+        departureDate: s.departureDate,
+        returnDate: s.returnDate,
+        multiCityLegs: s.multiCityLegs,
+        travelersLabel: formatTravelersSummary(s.adults, s.children, s.infants),
+        formattedTotal: formatPkr(s.totalFarePkr),
       });
     } catch {
       setServerError(
@@ -229,9 +339,8 @@ export const TicketsPage: React.FC<TicketsPageProps> = ({
               Book International & Umrah Air Tickets
             </h1>
             <p className="mt-5 text-base sm:text-lg leading-relaxed text-white/85">
-              Reserve confirmed Saudi Airways, Etihad Airways, PIA, Emirates, and Qatar Airways
-              fares from Islamabad, Lahore, and Karachi to Jeddah, Madinah, Abu Dhabi, Riyadh, and
-              worldwide destinations.
+              One-Way, Return, and Multi-City fares for Adults, Children, and Infants aboard
+              Saudi Airways, Etihad Airways, PIA, Emirates, and Qatar Airways.
             </p>
           </div>
         </div>
@@ -248,18 +357,24 @@ export const TicketsPage: React.FC<TicketsPageProps> = ({
                   aria-label="Trip type"
                   className="inline-flex p-1 bg-[#F5F1E8] rounded-sm"
                 >
-                  {(['return', 'one-way'] as TripType[]).map((mode) => (
+                  {(
+                    [
+                      { id: 'return', label: 'Return' },
+                      { id: 'one-way', label: 'One-Way' },
+                      { id: 'multi-city', label: 'Multi-City' },
+                    ] as { id: TripType; label: string }[]
+                  ).map((mode) => (
                     <button
-                      key={mode}
+                      key={mode.id}
                       type="button"
-                      onClick={() => setTripType(mode)}
+                      onClick={() => setTripType(mode.id)}
                       className={`px-4 py-2 text-xs font-semibold rounded-sm transition-colors cursor-pointer ${
-                        tripType === mode
+                        tripType === mode.id
                           ? 'bg-[#0B3D2E] text-white'
                           : 'text-[#1C2220]/75 hover:text-[#0B3D2E]'
                       }`}
                     >
-                      {mode === 'return' ? 'Return Flight' : 'One-Way'}
+                      {mode.label}
                     </button>
                   ))}
                 </div>
@@ -291,105 +406,218 @@ export const TicketsPage: React.FC<TicketsPageProps> = ({
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
-              <div className="md:col-span-3 space-y-1.5">
-                <label
-                  htmlFor="tickets-origin"
-                  className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#0B3D2E]"
-                >
-                  Origin Airport
-                </label>
-                <select
-                  id="tickets-origin"
-                  value={origin}
-                  onChange={(e) => setOrigin(e.target.value)}
-                  className="w-full px-3.5 py-3 text-sm bg-[#F9F7F2] border border-[#0B3D2E]/20 rounded-sm"
-                >
-                  {AIRPORTS.map((airport) => (
-                    <option key={airport.code} value={airport.code}>
-                      {airport.city} ({airport.code})
-                    </option>
-                  ))}
-                </select>
-              </div>
+            {tripType === 'multi-city' ? (
+              <div className="space-y-3">
+                {multiCityLegs.map((leg, idx) => (
+                  <div
+                    key={leg.id}
+                    className="p-4 bg-[#F9F7F2] border border-[#0B3D2E]/12 rounded-sm grid grid-cols-1 md:grid-cols-12 gap-3 items-end"
+                  >
+                    <div className="md:col-span-3 space-y-1">
+                      <label
+                        htmlFor={`tickets-mc-origin-${idx}`}
+                        className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0B3D2E]"
+                      >
+                        Flight {idx + 1} · Origin
+                      </label>
+                      <select
+                        id={`tickets-mc-origin-${idx}`}
+                        value={leg.origin}
+                        onChange={(e) =>
+                          handleUpdateLeg(idx, { origin: e.target.value, flightId: undefined })
+                        }
+                        className="w-full px-3 py-2.5 text-sm bg-white border border-[#0B3D2E]/20 rounded-sm"
+                      >
+                        {AIRPORTS.map((airport) => (
+                          <option key={airport.code} value={airport.code}>
+                            {airport.city} ({airport.code})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
 
-              <div className="md:col-span-1 flex justify-center pb-1">
-                <button
-                  type="button"
-                  onClick={handleSwap}
-                  aria-label="Swap origin and destination"
-                  className="w-10 h-10 inline-flex items-center justify-center rounded-sm border border-[#0B3D2E]/20 text-[#0B3D2E] hover:bg-[#F5F1E8] cursor-pointer"
-                >
-                  <ArrowLeftRight className="w-4 h-4" aria-hidden="true" />
-                </button>
-              </div>
+                    <div className="md:col-span-1 flex justify-center pb-0.5">
+                      <button
+                        type="button"
+                        onClick={() => handleSwapLeg(idx)}
+                        aria-label={`Swap Flight ${idx + 1} airports`}
+                        className="w-9 h-9 inline-flex items-center justify-center rounded-sm border border-[#0B3D2E]/20 bg-white text-[#0B3D2E] hover:bg-[#F5F1E8] cursor-pointer"
+                      >
+                        <ArrowLeftRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
 
-              <div className="md:col-span-3 space-y-1.5">
-                <label
-                  htmlFor="tickets-destination"
-                  className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#0B3D2E]"
-                >
-                  Destination Airport
-                </label>
-                <select
-                  id="tickets-destination"
-                  value={destination}
-                  onChange={(e) => setDestination(e.target.value)}
-                  className="w-full px-3.5 py-3 text-sm bg-[#F9F7F2] border border-[#0B3D2E]/20 rounded-sm"
-                >
-                  {AIRPORTS.map((airport) => (
-                    <option key={airport.code} value={airport.code}>
-                      {airport.city} ({airport.code})
-                    </option>
-                  ))}
-                </select>
-              </div>
+                    <div className="md:col-span-4 space-y-1">
+                      <label
+                        htmlFor={`tickets-mc-dest-${idx}`}
+                        className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0B3D2E]"
+                      >
+                        Destination
+                      </label>
+                      <select
+                        id={`tickets-mc-dest-${idx}`}
+                        value={leg.destination}
+                        onChange={(e) =>
+                          handleUpdateLeg(idx, {
+                            destination: e.target.value,
+                            flightId: undefined,
+                          })
+                        }
+                        className="w-full px-3 py-2.5 text-sm bg-white border border-[#0B3D2E]/20 rounded-sm"
+                      >
+                        {AIRPORTS.map((airport) => (
+                          <option key={airport.code} value={airport.code}>
+                            {airport.city} ({airport.code})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
 
-              <div className="md:col-span-2 space-y-1.5">
-                <label
-                  htmlFor="tickets-depart"
-                  className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#0B3D2E]"
-                >
-                  Departure
-                </label>
-                <input
-                  id="tickets-depart"
-                  type="date"
-                  value={departureDate}
-                  onChange={(e) => setDepartureDate(e.target.value)}
-                  className="w-full px-3 py-3 text-sm bg-[#F9F7F2] border border-[#0B3D2E]/20 rounded-sm tabular-nums"
-                />
-              </div>
+                    <div className="md:col-span-3 space-y-1">
+                      <label
+                        htmlFor={`tickets-mc-date-${idx}`}
+                        className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0B3D2E]"
+                      >
+                        Departure Date
+                      </label>
+                      <input
+                        id={`tickets-mc-date-${idx}`}
+                        type="date"
+                        value={leg.departureDate}
+                        onChange={(e) =>
+                          handleUpdateLeg(idx, { departureDate: e.target.value })
+                        }
+                        className="w-full px-3 py-2.5 text-sm bg-white border border-[#0B3D2E]/20 rounded-sm tabular-nums"
+                      />
+                    </div>
 
-              <div className="md:col-span-2 space-y-1.5">
-                <label
-                  htmlFor="tickets-return"
-                  className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#0B3D2E]"
-                >
-                  Return
-                </label>
-                <input
-                  id="tickets-return"
-                  type="date"
-                  disabled={tripType === 'one-way'}
-                  value={tripType === 'one-way' ? '' : returnDate}
-                  onChange={(e) => setReturnDate(e.target.value)}
-                  className="w-full px-3 py-3 text-sm bg-[#F9F7F2] border border-[#0B3D2E]/20 rounded-sm tabular-nums disabled:opacity-45"
-                />
-              </div>
+                    <div className="md:col-span-1 flex justify-end pb-0.5">
+                      {multiCityLegs.length > 2 && (
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveLeg(idx)}
+                          aria-label={`Remove Flight ${idx + 1}`}
+                          className="w-9 h-9 inline-flex items-center justify-center rounded-sm border border-[#0B3D2E]/20 bg-white text-[#1C2220]/70 hover:text-red-700 cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" aria-hidden="true" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
 
-              <div className="md:col-span-1 space-y-1.5">
-                <label
-                  htmlFor="tickets-adults"
-                  className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#0B3D2E]"
-                >
-                  Adults
+                {multiCityLegs.length < 4 && (
+                  <button
+                    type="button"
+                    onClick={handleAddLeg}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#0B3D2E] border border-[#0B3D2E]/25 hover:bg-[#F5F1E8] rounded-sm cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Add Flight Leg</span>
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+                <div className="md:col-span-3 space-y-1.5">
+                  <label
+                    htmlFor="tickets-origin"
+                    className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#0B3D2E]"
+                  >
+                    Origin Airport
+                  </label>
+                  <select
+                    id="tickets-origin"
+                    value={origin}
+                    onChange={(e) => setOrigin(e.target.value)}
+                    className="w-full px-3.5 py-3 text-sm bg-[#F9F7F2] border border-[#0B3D2E]/20 rounded-sm"
+                  >
+                    {AIRPORTS.map((airport) => (
+                      <option key={airport.code} value={airport.code}>
+                        {airport.city} ({airport.code})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="md:col-span-1 flex justify-center pb-1">
+                  <button
+                    type="button"
+                    onClick={handleSwap}
+                    aria-label="Swap origin and destination"
+                    className="w-10 h-10 inline-flex items-center justify-center rounded-sm border border-[#0B3D2E]/20 text-[#0B3D2E] hover:bg-[#F5F1E8] cursor-pointer"
+                  >
+                    <ArrowLeftRight className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
+
+                <div className="md:col-span-3 space-y-1.5">
+                  <label
+                    htmlFor="tickets-destination"
+                    className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#0B3D2E]"
+                  >
+                    Destination Airport
+                  </label>
+                  <select
+                    id="tickets-destination"
+                    value={destination}
+                    onChange={(e) => setDestination(e.target.value)}
+                    className="w-full px-3.5 py-3 text-sm bg-[#F9F7F2] border border-[#0B3D2E]/20 rounded-sm"
+                  >
+                    {AIRPORTS.map((airport) => (
+                      <option key={airport.code} value={airport.code}>
+                        {airport.city} ({airport.code})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="md:col-span-2 space-y-1.5">
+                  <label
+                    htmlFor="tickets-depart"
+                    className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#0B3D2E]"
+                  >
+                    Departure
+                  </label>
+                  <input
+                    id="tickets-depart"
+                    type="date"
+                    value={departureDate}
+                    onChange={(e) => setDepartureDate(e.target.value)}
+                    className="w-full px-3 py-3 text-sm bg-[#F9F7F2] border border-[#0B3D2E]/20 rounded-sm tabular-nums"
+                  />
+                </div>
+
+                <div className="md:col-span-3 space-y-1.5">
+                  <label
+                    htmlFor="tickets-return"
+                    className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#0B3D2E]"
+                  >
+                    Return
+                  </label>
+                  <input
+                    id="tickets-return"
+                    type="date"
+                    disabled={tripType === 'one-way'}
+                    value={tripType === 'one-way' ? '' : returnDate}
+                    onChange={(e) => setReturnDate(e.target.value)}
+                    className="w-full px-3 py-3 text-sm bg-[#F9F7F2] border border-[#0B3D2E]/20 rounded-sm tabular-nums disabled:opacity-45"
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* Passenger Breakdown: Adult, Child, Infant */}
+            <div className="flex flex-wrap items-center gap-6 pt-2 text-xs">
+              <div className="flex items-center gap-2">
+                <label htmlFor="tickets-adults" className="font-semibold text-[#0B3D2E]">
+                  Adults (12+ yrs):
                 </label>
                 <select
                   id="tickets-adults"
                   value={adults}
-                  onChange={(e) => setAdults(Number(e.target.value))}
-                  className="w-full px-2.5 py-3 text-sm bg-[#F9F7F2] border border-[#0B3D2E]/20 rounded-sm tabular-nums"
+                  onChange={(e) => handleAdultsChange(Number(e.target.value))}
+                  className="px-3 py-1.5 bg-[#F9F7F2] border border-[#0B3D2E]/20 rounded-sm tabular-nums"
                 >
                   {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
                     <option key={n} value={n}>
@@ -398,9 +626,7 @@ export const TicketsPage: React.FC<TicketsPageProps> = ({
                   ))}
                 </select>
               </div>
-            </div>
 
-            <div className="flex flex-wrap items-center gap-4 text-xs">
               <div className="flex items-center gap-2">
                 <label htmlFor="tickets-children" className="font-semibold text-[#0B3D2E]">
                   Children (2–11 yrs):
@@ -418,6 +644,26 @@ export const TicketsPage: React.FC<TicketsPageProps> = ({
                   ))}
                 </select>
               </div>
+
+              <div className="flex items-center gap-2">
+                <label htmlFor="tickets-infants" className="font-semibold text-[#0B3D2E]">
+                  Infants (Under 2 yrs):
+                </label>
+                <select
+                  id="tickets-infants"
+                  value={infants}
+                  onChange={(e) => setInfants(Number(e.target.value))}
+                  className="px-3 py-1.5 bg-[#F9F7F2] border border-[#0B3D2E]/20 rounded-sm tabular-nums"
+                >
+                  {[0, 1, 2, 3, 4]
+                    .filter((n) => n <= adults)
+                    .map((n) => (
+                      <option key={n} value={n}>
+                        {n}
+                      </option>
+                    ))}
+                </select>
+              </div>
             </div>
           </div>
         </div>
@@ -430,16 +676,98 @@ export const TicketsPage: React.FC<TicketsPageProps> = ({
           <div className="lg:col-span-7 space-y-6">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#C9A227]">
-                Available Sectors
+                {tripType === 'multi-city' ? 'Multi-City Sectors' : 'Available Sectors'}
               </p>
               <h2 className="mt-2 font-display text-3xl font-semibold text-[#1C2220]">
-                {originAirport?.city ?? origin} ({origin}) to{' '}
-                {destinationAirport?.city ?? destination} ({destination})
+                {tripType === 'multi-city'
+                  ? `Custom Multi-City Itinerary (${multiCityLegs.length} Flights)`
+                  : `${originAirport?.city ?? origin} (${origin}) to ${
+                      destinationAirport?.city ?? destination
+                    } (${destination})`}
               </h2>
               <GoldLineReveal className="mt-4 max-w-xs" />
             </div>
 
-            {matchingFlights.length === 0 ? (
+            {tripType === 'multi-city' ? (
+              <div className="space-y-6">
+                {multiCityLegOptions.map(({ leg, options, selected }, idx) => (
+                  <div
+                    key={leg.id}
+                    className="bg-white border border-[#0B3D2E]/14 rounded-sm p-6 space-y-4"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#0B3D2E]/10">
+                      <h3 className="font-display text-2xl font-semibold text-[#1C2220]">
+                        Flight {idx + 1}: {leg.origin} → {leg.destination}
+                      </h3>
+                      <span className="text-xs font-medium text-[#0B3D2E] tabular-nums">
+                        {leg.departureDate}
+                      </span>
+                    </div>
+
+                    {options.length === 0 ? (
+                      <p className="text-sm text-red-700">
+                        Please select distinct departure and destination airports for Flight{' '}
+                        {idx + 1}.
+                      </p>
+                    ) : (
+                      <div className="space-y-3">
+                        {options.map((option) => {
+                          const isLegPicked = option.id === selected?.id;
+                          const legFare = computeTicketFareBreakdown(
+                            option.baseOneWayEconomyPkr,
+                            'one-way',
+                            cabinClass,
+                            adults,
+                            children,
+                            infants
+                          );
+                          return (
+                            <div
+                              key={option.id}
+                              className={`p-4 rounded-sm border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                                isLegPicked
+                                  ? 'border-[#0B3D2E] bg-[#FCFBF8]'
+                                  : 'border-[#0B3D2E]/12 hover:border-[#0B3D2E]/35'
+                              }`}
+                            >
+                              <div className="space-y-1">
+                                <p className="text-xs font-semibold text-[#0B3D2E]">
+                                  {option.airline} · {option.flightNumber} ·{' '}
+                                  {option.stops === 0
+                                    ? 'Direct'
+                                    : `1 Stop (${option.stopCity})`}
+                                </p>
+                                <p className="text-xs text-[#1C2220]/70 tabular-nums">
+                                  {option.departureTime} → {option.arrivalTime} (
+                                  {option.durationLabel})
+                                </p>
+                              </div>
+
+                              <div className="flex items-center justify-between sm:justify-end gap-4">
+                                <span className="font-display text-xl font-semibold text-[#0B3D2E] tabular-nums">
+                                  {legFare.formattedTotal}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => handleUpdateLeg(idx, { flightId: option.id })}
+                                  className={`px-4 py-2 text-xs font-semibold uppercase tracking-wider rounded-sm cursor-pointer ${
+                                    isLegPicked
+                                      ? 'bg-[#C9A227] text-[#0B3D2E]'
+                                      : 'bg-[#0B3D2E] text-white'
+                                  }`}
+                                >
+                                  {isLegPicked ? 'Selected' : 'Choose'}
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            ) : matchingFlights.length === 0 ? (
               <div className="bg-white border border-[#0B3D2E]/12 rounded-sm p-8 text-sm text-[#1C2220]/75">
                 Please choose different departure and destination airports to view available
                 flight schedules and fares.
@@ -453,7 +781,8 @@ export const TicketsPage: React.FC<TicketsPageProps> = ({
                     tripType,
                     cabinClass,
                     adults,
-                    children
+                    children,
+                    infants
                   );
 
                   return (
@@ -585,26 +914,35 @@ export const TicketsPage: React.FC<TicketsPageProps> = ({
                       {confirmation.referenceCode}
                     </dd>
                   </div>
-                  <div className="flex justify-between">
+                  <div className="flex justify-between gap-4">
                     <dt className="text-[#1C2220]/60">Flight & Carrier</dt>
-                    <dd className="font-medium text-[#1C2220]">
+                    <dd className="font-medium text-[#1C2220] text-right">
                       {confirmation.airline} · {confirmation.flightNumber}
                     </dd>
                   </div>
-                  <div className="flex justify-between">
+                  <div className="flex justify-between gap-4">
                     <dt className="text-[#1C2220]/60">Sector</dt>
-                    <dd className="font-medium text-[#1C2220]">{confirmation.routeLabel}</dd>
-                  </div>
-                  <div className="flex justify-between">
-                    <dt className="text-[#1C2220]/60">Travel Dates</dt>
-                    <dd className="tabular-nums text-[#1C2220]">
-                      {confirmation.departureDate}
-                      {confirmation.returnDate ? ` → ${confirmation.returnDate}` : ' (One-Way)'}
+                    <dd className="font-medium text-[#1C2220] text-right">
+                      {confirmation.routeLabel}
                     </dd>
                   </div>
-                  <div className="flex justify-between">
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-[#1C2220]/60">Schedule</dt>
+                    <dd className="tabular-nums text-[#1C2220] text-right">
+                      {confirmation.tripType === 'multi-city'
+                        ? confirmation.multiCityLegs
+                            ?.map((l) => `${l.origin}→${l.destination} (${l.departureDate})`)
+                            .join(', ')
+                        : `${confirmation.departureDate}${
+                            confirmation.returnDate
+                              ? ` → ${confirmation.returnDate}`
+                              : ' (One-Way)'
+                          }`}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-4">
                     <dt className="text-[#1C2220]/60">Passport & Travelers</dt>
-                    <dd className="tabular-nums text-[#1C2220]">
+                    <dd className="tabular-nums text-[#1C2220] text-right">
                       {confirmation.passportNumber} · {confirmation.travelersLabel}
                     </dd>
                   </div>
@@ -640,23 +978,25 @@ export const TicketsPage: React.FC<TicketsPageProps> = ({
                   <span>Passenger Ticketing Request</span>
                 </div>
 
-                {selectedFlight && fareBreakdown && (
+                {fareBreakdown && (
                   <div className="p-4 bg-[#F5F1E8] border border-[#C9A227]/35 rounded-sm space-y-2 text-xs">
                     <div className="flex items-center justify-between font-semibold text-[#0B3D2E]">
                       <span>
-                        {selectedFlight.airline} ({selectedFlight.flightNumber})
+                        {tripType === 'multi-city'
+                          ? `Multi-City (${multiCityLegs.length} Sectors)`
+                          : `${selectedFlight?.airline} (${selectedFlight?.flightNumber})`}
                       </span>
                       <span className="uppercase">{cabinClass}</span>
                     </div>
-                    <div className="flex justify-between text-[#1C2220]/75 tabular-nums">
+                    <div className="flex flex-wrap justify-between gap-2 text-[#1C2220]/75 tabular-nums">
                       <span>
-                        {selectedFlight.origin} → {selectedFlight.destination} ·{' '}
-                        {tripType === 'return' ? 'Return' : 'One-Way'}
+                        {tripType === 'multi-city'
+                          ? multiCityLegs.map((l) => `${l.origin}→${l.destination}`).join(' · ')
+                          : `${selectedFlight?.origin} → ${selectedFlight?.destination} · ${
+                              tripType === 'return' ? 'Return' : 'One-Way'
+                            }`}
                       </span>
-                      <span>
-                        {adults} Adult{adults > 1 ? 's' : ''}
-                        {children > 0 ? `, ${children} Child` : ''}
-                      </span>
+                      <span>{travelersSummary}</span>
                     </div>
                     <div className="pt-2 border-t border-[#0B3D2E]/10 flex items-baseline justify-between">
                       <span className="text-[#1C2220]/75">
@@ -733,7 +1073,7 @@ export const TicketsPage: React.FC<TicketsPageProps> = ({
                       id="ticket-phone"
                       type="tel"
                       required
-                      placeholder="+92 300 5184120"
+                      placeholder="+92 308 0002945"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       className="w-full px-3.5 py-2.5 text-sm bg-[#F9F7F2] border border-[#0B3D2E]/20 rounded-sm tabular-nums"
@@ -765,9 +1105,17 @@ export const TicketsPage: React.FC<TicketsPageProps> = ({
                   </div>
                 </div>
 
-                {(errors.returnDate || errors.departureDate || errors.destination) && (
+                {(errors.returnDate ||
+                  errors.departureDate ||
+                  errors.destination ||
+                  errors.multiCityLegs ||
+                  errors.infants) && (
                   <p className="text-xs text-red-700">
-                    {errors.destination || errors.departureDate || errors.returnDate}
+                    {errors.multiCityLegs ||
+                      errors.infants ||
+                      errors.destination ||
+                      errors.departureDate ||
+                      errors.returnDate}
                   </p>
                 )}
 
@@ -776,12 +1124,12 @@ export const TicketsPage: React.FC<TicketsPageProps> = ({
                     htmlFor="ticket-notes"
                     className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#0B3D2E]"
                   >
-                    Seating or Meal Preference (Optional)
+                    Seating, Infant Bassinet or Meal Preference (Optional)
                   </label>
                   <textarea
                     id="ticket-notes"
                     rows={2}
-                    placeholder="Muslim meal, wheelchair request, or adjoining family seats..."
+                    placeholder="Muslim meal, infant bassinet, wheelchair request, or adjoining family seats..."
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     className="w-full px-3.5 py-2.5 text-sm bg-[#F9F7F2] border border-[#0B3D2E]/20 rounded-sm"
@@ -790,7 +1138,10 @@ export const TicketsPage: React.FC<TicketsPageProps> = ({
 
                 <button
                   type="submit"
-                  disabled={submitting || !selectedFlight}
+                  disabled={
+                    submitting ||
+                    (tripType === 'multi-city' ? !multiCityAllValid : !selectedFlight)
+                  }
                   className="w-full py-3.5 px-6 text-xs font-semibold uppercase tracking-[0.14em] text-white bg-[#0B3D2E] hover:bg-[#114D3B] disabled:opacity-55 rounded-sm transition-colors cursor-pointer"
                 >
                   {submitting ? 'Confirming Ticket Request...' : 'Request Ticket Reservation'}

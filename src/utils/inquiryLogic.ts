@@ -1,6 +1,27 @@
+import type { ServiceCategoryId } from '../data/companyInfo.ts';
 import { UMRAH_PACKAGES, type OccupancyType } from '../data/umrahPackages.ts';
 
+export const VALID_SERVICE_TYPES: ServiceCategoryId[] = [
+  'umrah-packages',
+  'air-ticket',
+  'hotel-booking',
+  'tour-packages',
+  'travel-insurance',
+  'ziyarats',
+];
+
+export const SERVICE_LABELS: Record<ServiceCategoryId, string> = {
+  'umrah-packages': 'Umrah Packages',
+  'air-ticket': 'Air Ticket',
+  'hotel-booking': 'Hotel Booking',
+  'tour-packages': 'Tour Packages',
+  'travel-insurance': 'Travel Insurance',
+  ziyarats: 'Ziyarats',
+};
+
 export interface InquiryInput {
+  serviceType?: ServiceCategoryId | string;
+  serviceOption?: string;
   fullName: string;
   email: string;
   phone: string;
@@ -13,6 +34,9 @@ export interface InquiryInput {
 }
 
 export interface SanitizedInquiry {
+  serviceType: ServiceCategoryId;
+  serviceLabel: string;
+  serviceOption: string;
   fullName: string;
   email: string;
   phone: string;
@@ -72,6 +96,12 @@ export function calculatePackageEstimate(
 export function validateInquiry(input: Partial<InquiryInput>): ValidationResult {
   const errors: Record<string, string> = {};
 
+  const requestedService = (input.serviceType ?? 'umrah-packages') as ServiceCategoryId;
+  const serviceType: ServiceCategoryId = VALID_SERVICE_TYPES.includes(requestedService)
+    ? requestedService
+    : 'umrah-packages';
+  const isUmrah = serviceType === 'umrah-packages';
+
   const fullName = (input.fullName ?? '').trim();
   if (fullName.length < 3) {
     errors.fullName = 'Please enter your full name (at least 3 characters).';
@@ -95,24 +125,37 @@ export function validateInquiry(input: Partial<InquiryInput>): ValidationResult 
     errors.phone = 'Please enter a valid phone number (10 to 15 digits).';
   }
 
-  const pkg = UMRAH_PACKAGES.find((item) => item.id === input.packageId);
-  if (!pkg) {
+  const pkg = isUmrah
+    ? UMRAH_PACKAGES.find((item) => item.id === input.packageId)
+    : UMRAH_PACKAGES.find((item) => item.id === input.packageId) ?? UMRAH_PACKAGES[0];
+
+  if (isUmrah && !pkg) {
     errors.packageId = 'Please select one of our Umrah packages.';
   }
 
-  const occupancy = input.occupancy as OccupancyType;
-  if (!VALID_OCCUPANCIES.includes(occupancy)) {
+  const occupancy: OccupancyType = VALID_OCCUPANCIES.includes(
+    input.occupancy as OccupancyType
+  )
+    ? (input.occupancy as OccupancyType)
+    : 'quad';
+
+  if (isUmrah && !VALID_OCCUPANCIES.includes(input.occupancy as OccupancyType)) {
     errors.occupancy = 'Please choose Quad, Triple, or Double room sharing.';
   }
 
   const travelersCount = Number(input.travelersCount);
   if (!Number.isInteger(travelersCount) || travelersCount < 1 || travelersCount > 20) {
-    errors.travelersCount = 'Number of pilgrims must be between 1 and 20.';
+    errors.travelersCount = 'Number of travelers must be between 1 and 20.';
   }
 
   const departureMonth = (input.departureMonth ?? '').trim();
   if (!departureMonth) {
     errors.departureMonth = 'Please select your preferred departure window.';
+  }
+
+  const serviceOption = (input.serviceOption ?? '').trim();
+  if (!isUmrah && serviceOption.length < 2) {
+    errors.serviceOption = `Please choose a ${SERVICE_LABELS[serviceType]} preference.`;
   }
 
   const notes = (input.notes ?? '').trim().slice(0, 600);
@@ -121,16 +164,22 @@ export function validateInquiry(input: Partial<InquiryInput>): ValidationResult 
     return { valid: false, errors };
   }
 
-  const estimate = calculatePackageEstimate(pkg.id, occupancy, travelersCount);
+  const estimate = isUmrah
+    ? calculatePackageEstimate(pkg.id, occupancy, travelersCount)
+    : null;
+
   return {
     valid: true,
     errors: {},
     sanitized: {
+      serviceType,
+      serviceLabel: SERVICE_LABELS[serviceType],
+      serviceOption: isUmrah ? pkg.title : serviceOption,
       fullName,
       email,
       phone: rawPhone,
       packageId: pkg.id,
-      packageTitle: pkg.title,
+      packageTitle: isUmrah ? pkg.title : `${SERVICE_LABELS[serviceType]} — ${serviceOption}`,
       occupancy,
       travelersCount,
       departureMonth,

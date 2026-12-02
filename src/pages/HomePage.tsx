@@ -9,6 +9,8 @@ import type { AppRoute } from '../components/Navbar';
 import { IslamicAccent } from '../components/IslamicAccent';
 import { GoldLineReveal, Reveal } from '../components/Reveal';
 import { PackageCard } from '../components/PackageCard';
+import { ServicesShowcase } from '../components/ServicesShowcase';
+import type { ServiceCategoryId } from '../data/companyInfo';
 import { UMRAH_PACKAGES, type OccupancyType, type UmrahPackage } from '../data/umrahPackages';
 import type { TicketSearchCriteria } from '../utils/ticketingLogic';
 
@@ -77,9 +79,12 @@ export const HomePage: React.FC<HomePageProps> = ({
 }) => {
   const heroBgRef = useRef<HTMLDivElement | null>(null);
   const flightImgRef = useRef<HTMLDivElement | null>(null);
+  const ticketingSectionRef = useRef<HTMLElement | null>(null);
   const bookingSectionRef = useRef<HTMLElement | null>(null);
   const [activeSlide, setActiveSlide] = useState(0);
   const [failedSlides, setFailedSlides] = useState<Record<number, boolean>>({});
+  const [bookingServiceType, setBookingServiceType] =
+    useState<ServiceCategoryId>('umrah-packages');
   const [bookingPackageId, setBookingPackageId] =
     useState<UmrahPackage['id']>('umrah-21-days');
   const [bookingOccupancy, setBookingOccupancy] = useState<OccupancyType>('quad');
@@ -88,8 +93,18 @@ export const HomePage: React.FC<HomePageProps> = ({
     packageId: UmrahPackage['id'],
     occupancy: OccupancyType
   ) => {
+    setBookingServiceType('umrah-packages');
     setBookingPackageId(packageId);
     setBookingOccupancy(occupancy);
+    bookingSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const handleSelectService = (serviceId: ServiceCategoryId) => {
+    if (serviceId === 'air-ticket') {
+      ticketingSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    setBookingServiceType(serviceId);
     bookingSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
@@ -308,7 +323,11 @@ export const HomePage: React.FC<HomePageProps> = ({
       <AirlineDealershipSection onSelectCarrierRoute={onSearchTickets} />
 
       {/* 2B. Air Ticketing Desk on Homepage */}
-      <section className="py-20 sm:py-24 bg-[#F9F7F2] islamic-lattice-light">
+      <section
+        id="home-air-ticketing"
+        ref={ticketingSectionRef}
+        className="py-20 sm:py-24 bg-[#F9F7F2] islamic-lattice-light scroll-mt-20"
+      >
         <div className="mx-auto max-w-7xl px-6 sm:px-8">
           <Reveal className="max-w-2xl mb-10 sm:mb-12">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#C9A227]">
@@ -319,8 +338,8 @@ export const HomePage: React.FC<HomePageProps> = ({
             </h2>
             <GoldLineReveal className="mt-5 max-w-xs" />
             <p className="mt-5 text-base leading-relaxed text-[#1C2220]/75">
-              Compare Saudi Airways, Etihad Airways, PIA, Emirates, and Qatar Airways sectors from
-              Islamabad, Lahore, and Karachi—or proceed directly to reserve your air ticket.
+              Search One-Way, Return, or Multi-City fares for Adults, Children, and Infants
+              across Saudi Airways, Etihad Airways, PIA, Emirates, and Qatar Airways.
             </p>
           </Reveal>
 
@@ -329,6 +348,9 @@ export const HomePage: React.FC<HomePageProps> = ({
           </Reveal>
         </div>
       </section>
+
+      {/* 2C. Six Travel & Pilgrimage Services */}
+      <ServicesShowcase onSelectService={handleSelectService} />
 
       {/* 3. Aviation & Pilgrimage Standards */}
       <section className="py-20 sm:py-28 bg-[#0B3D2E] text-white islamic-lattice-dark overflow-hidden">
@@ -452,6 +474,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
             <Reveal delayMs={100} className="lg:col-span-7">
               <InquiryForm
+                initialServiceType={bookingServiceType}
                 initialPackageId={bookingPackageId}
                 initialOccupancy={bookingOccupancy}
                 initialTravelersCount={2}

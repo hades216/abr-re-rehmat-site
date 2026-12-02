@@ -96,9 +96,11 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
                 rooms for elders, and calm guidance once they arrive in the Hijaz.
               </p>
               <p className="text-base leading-relaxed text-[#1C2220]/80">
-                ABR E KARAM INTERNATIONAL TRAVELS focuses specifically on well-paced 15-Days and
-                21-Days Umrah programs aboard Saudi Airways, ensuring every detail is settled
-                before you step into Ihram.
+                Operating from our head office at Gulberg Icon 2, Gulberg Greens, Islamabad—and
+                supported by branches in Lahore, Kot Momin, Lalamusa, Jalalpur Jattan, Dina Jhelum,
+                Chakswari AJK, Dadyal AJK, and Mirpur AJK—Abr E Karam Aviation Travel and Tours
+                handles Air Tickets, Umrah Packages, Hotel Bookings, Tour Packages, Travel
+                Insurance, and guided Ziyarats under one accountable roof.
               </p>
 
               <div className="pt-2 flex flex-col sm:flex-row gap-4">

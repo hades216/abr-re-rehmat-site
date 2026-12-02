@@ -7,17 +7,9 @@ import {
   Pin,
   useAdvancedMarkerRef,
 } from '@vis.gl/react-google-maps';
-import { Clock, ExternalLink, MapPin, Phone } from 'lucide-react';
+import { Building2, Clock, ExternalLink, Mail, MapPin, Phone } from 'lucide-react';
+import { COMPANY_INFO, REGIONAL_OFFICES } from '../data/companyInfo';
 import { GoldLineReveal, Reveal } from './Reveal';
-
-// Office No. 10, 2nd Floor, Gulberg Icon 2, Gulberg Greens Block A, Islamabad, 44000, Pakistan
-const ISLAMABAD_OFFICE_COORDS = {
-  lat: 33.6165534,
-  lng: 73.1669331,
-};
-
-const GOOGLE_MAPS_PLACE_URL =
-  'https://www.google.com/maps/place/Abr+E+Karam+Aviation+Travel+and+Tours/@33.6165534,73.1669331,17z/data=!3m1!4b1!4m6!3m5!1s0x38dfeb900eab5c25:0x3d92aea4e07843ce!8m2!3d33.6165534!4d73.1669331';
 
 const IslamabadOfficeMapCanvas: React.FC = () => {
   const [infoOpen, setInfoOpen] = useState(true);
@@ -27,7 +19,7 @@ const IslamabadOfficeMapCanvas: React.FC = () => {
     <Map
       mapId="DEMO_MAP_ID"
       internalUsageAttributionIds={['gmp_mcp_codeassist_v1_aistudio']}
-      defaultCenter={ISLAMABAD_OFFICE_COORDS}
+      defaultCenter={COMPANY_INFO.coords}
       defaultZoom={16}
       gestureHandling="cooperative"
       mapTypeControl={false}
@@ -36,8 +28,8 @@ const IslamabadOfficeMapCanvas: React.FC = () => {
     >
       <AdvancedMarker
         ref={markerRef}
-        position={ISLAMABAD_OFFICE_COORDS}
-        title="ABR E KARAM INTERNATIONAL TRAVELS — Gulberg Greens, Islamabad"
+        position={COMPANY_INFO.coords}
+        title={`${COMPANY_INFO.officeName} — Gulberg Greens, Islamabad`}
         onClick={() => setInfoOpen((prev) => !prev)}
       >
         <Pin
@@ -51,18 +43,18 @@ const IslamabadOfficeMapCanvas: React.FC = () => {
       {infoOpen && marker && (
         <InfoWindow
           anchor={marker}
-          maxWidth={280}
+          maxWidth={290}
           onCloseClick={() => setInfoOpen(false)}
         >
           <div className="p-1 text-[#1C2220] space-y-1">
             <p className="font-semibold text-xs uppercase tracking-wider text-[#0B3D2E]">
-              Abr E Karam Aviation Travel and Tours
+              {COMPANY_INFO.officeName}
             </p>
             <p className="text-xs leading-snug text-[#1C2220]/80">
-              Office No. 10, 2nd Floor, Gulberg Icon 2, Gulberg Greens Block A, Islamabad, 44000
+              {COMPANY_INFO.headOfficeAddress}
             </p>
-            <p className="text-[11px] text-[#1C2220]/65 tabular-nums">
-              +92 308 0002945 · Mon – Sat · 10:00 AM – 7:00 PM PKT
+            <p className="text-[11px] text-[#1C2220]/70 tabular-nums">
+              {COMPANY_INFO.phones[0]} · {COMPANY_INFO.phones[1]}
             </p>
           </div>
         </InfoWindow>
@@ -79,25 +71,25 @@ export const OfficeLocationMap: React.FC = () => {
       aria-labelledby="office-map-heading"
       className="py-16 sm:py-20 bg-[#F9F7F2] border-t border-[#0B3D2E]/12"
     >
-      <div className="mx-auto max-w-7xl px-6 sm:px-8">
+      <div className="mx-auto max-w-7xl px-6 sm:px-8 space-y-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
-          {/* Left Column: Islamabad Office Details */}
+          {/* Left Column: Islamabad Head Office Details */}
           <Reveal className="lg:col-span-5 bg-white border border-[#0B3D2E]/12 rounded-sm p-7 sm:p-9 flex flex-col justify-between">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#C9A227]">
-                Visit Our Office
+                Visit Our Head Office
               </p>
               <h2
                 id="office-map-heading"
                 className="mt-2 font-display text-3xl sm:text-4xl font-semibold text-[#1C2220] leading-[1.15]"
               >
-                Islamabad Head Office Location
+                {COMPANY_INFO.officeName}
               </h2>
               <GoldLineReveal className="mt-4 max-w-[180px]" />
 
               <p className="mt-4 text-sm leading-relaxed text-[#1C2220]/75">
-                Meet our Umrah & international ticketing advisors in person for passport
-                submission, visa consultation, and Saudi Airways or Etihad seat issuance.
+                Visit our Gulberg Greens head office for air tickets, Umrah packages, hotel
+                bookings, tour packages, travel insurance, and Ziyarat consultation.
               </p>
 
               <dl className="mt-6 pt-6 border-t border-[#0B3D2E]/10 space-y-4 text-sm">
@@ -111,8 +103,59 @@ export const OfficeLocationMap: React.FC = () => {
                       Office Address
                     </dt>
                     <dd className="mt-0.5 text-[#1C2220]/85 leading-relaxed">
-                      Office No. 10, 2nd Floor, Gulberg Icon 2, Gulberg Greens Block A,
-                      Islamabad, 44000, Pakistan
+                      {COMPANY_INFO.headOfficeAddress}
+                    </dd>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <Phone
+                    className="w-4 h-4 text-[#C9A227] shrink-0 mt-1"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <dt className="text-xs font-semibold uppercase tracking-wider text-[#0B3D2E]">
+                      Contact Numbers
+                    </dt>
+                    <dd className="mt-0.5 text-[#1C2220]/85 tabular-nums space-y-0.5">
+                      <a
+                        href="tel:+923080002945"
+                        className="block hover:text-[#0B3D2E] transition-colors"
+                      >
+                        {COMPANY_INFO.phones[0]}
+                      </a>
+                      <a
+                        href="tel:+923097862945"
+                        className="block hover:text-[#0B3D2E] transition-colors"
+                      >
+                        {COMPANY_INFO.phones[1]}
+                      </a>
+                    </dd>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <Mail
+                    className="w-4 h-4 text-[#C9A227] shrink-0 mt-1"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <dt className="text-xs font-semibold uppercase tracking-wider text-[#0B3D2E]">
+                      Email Desks
+                    </dt>
+                    <dd className="mt-0.5 text-[#1C2220]/85 break-words space-y-0.5">
+                      <a
+                        href={`mailto:${COMPANY_INFO.emails[0]}`}
+                        className="block hover:text-[#0B3D2E] transition-colors"
+                      >
+                        {COMPANY_INFO.emails[0]}
+                      </a>
+                      <a
+                        href={`mailto:${COMPANY_INFO.emails[1]}`}
+                        className="block hover:text-[#0B3D2E] transition-colors"
+                      >
+                        {COMPANY_INFO.emails[1]}
+                      </a>
                     </dd>
                   </div>
                 </div>
@@ -126,24 +169,7 @@ export const OfficeLocationMap: React.FC = () => {
                     <dt className="text-xs font-semibold uppercase tracking-wider text-[#0B3D2E]">
                       Office Hours
                     </dt>
-                    <dd className="mt-0.5 text-[#1C2220]/85">
-                      Monday – Saturday · 10:00 AM – 7:00 PM PKT
-                    </dd>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <Phone
-                    className="w-4 h-4 text-[#C9A227] shrink-0 mt-1"
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <dt className="text-xs font-semibold uppercase tracking-wider text-[#0B3D2E]">
-                      Direct Desk
-                    </dt>
-                    <dd className="mt-0.5 text-[#1C2220]/85 tabular-nums">
-                      +92 308 0002945
-                    </dd>
+                    <dd className="mt-0.5 text-[#1C2220]/85">{COMPANY_INFO.officeHours}</dd>
                   </div>
                 </div>
               </dl>
@@ -151,7 +177,7 @@ export const OfficeLocationMap: React.FC = () => {
 
             <div className="mt-7 pt-5 border-t border-[#0B3D2E]/10">
               <a
-                href={GOOGLE_MAPS_PLACE_URL}
+                href={COMPANY_INFO.googleMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-white bg-[#0B3D2E] hover:bg-[#114D3B] rounded-sm transition-colors whitespace-nowrap"
@@ -169,7 +195,7 @@ export const OfficeLocationMap: React.FC = () => {
           >
             <div
               data-testid="office-google-map-container"
-              className="w-full h-[380px] sm:h-[440px] lg:h-full lg:min-h-[440px]"
+              className="w-full h-[380px] sm:h-[460px] lg:h-full lg:min-h-[460px]"
             >
               {apiKey ? (
                 <APIProvider
@@ -187,10 +213,10 @@ export const OfficeLocationMap: React.FC = () => {
                     Office No. 10, 2nd Floor, Gulberg Icon 2
                   </p>
                   <p className="mt-1 text-sm text-[#1C2220]/70">
-                    Gulberg Greens Block A, Islamabad, 44000, Pakistan
+                    Gulberg Greens Block A Gulberg Greens, Islamabad
                   </p>
                   <a
-                    href={GOOGLE_MAPS_PLACE_URL}
+                    href={COMPANY_INFO.googleMapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white bg-[#0B3D2E] rounded-sm"
@@ -203,6 +229,37 @@ export const OfficeLocationMap: React.FC = () => {
             </div>
           </Reveal>
         </div>
+
+        {/* Regional Branch Offices Network Strip */}
+        <Reveal className="bg-white border border-[#0B3D2E]/12 rounded-sm p-6 sm:p-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b border-[#0B3D2E]/10">
+            <div className="flex items-center gap-2.5">
+              <Building2 className="w-4 h-4 text-[#C9A227] shrink-0" aria-hidden="true" />
+              <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0B3D2E]">
+                Our Regional Offices Across Pakistan & Azad Kashmir
+              </h3>
+            </div>
+            <p className="text-xs text-[#1C2220]/65">
+              Head Office Islamabad + 8 Authorized Regional Desks
+            </p>
+          </div>
+
+          <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
+            {REGIONAL_OFFICES.map((office) => (
+              <div
+                key={office.city}
+                className="p-3 bg-[#F9F7F2] border border-[#0B3D2E]/10 rounded-sm"
+              >
+                <p className="font-display text-lg font-semibold text-[#1C2220] leading-tight">
+                  {office.city}
+                </p>
+                <p className="mt-0.5 text-[11px] uppercase tracking-wider text-[#C9A227] font-semibold">
+                  {office.region}
+                </p>
+              </div>
+            ))}
+          </div>
+        </Reveal>
       </div>
     </section>
   );

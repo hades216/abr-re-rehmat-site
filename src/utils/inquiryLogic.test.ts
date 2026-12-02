@@ -72,6 +72,37 @@ test('validateInquiry accepts and sanitizes a valid Umrah consultation request',
   assert.equal(result.sanitized.notes, 'Traveling with elderly parents.');
 });
 
+test('validateInquiry accepts non-Umrah services such as Hotel Booking, Tour Packages, Travel Insurance, and Ziyarats', () => {
+  const hotelReq = validateInquiry({
+    serviceType: 'hotel-booking',
+    serviceOption: 'Makkah al-Mukarramah — Haram View',
+    fullName: 'Bilal Ahmed',
+    email: 'bilal@example.pk',
+    phone: '+92 309 7862945',
+    travelersCount: 4,
+    departureMonth: 'February 2027',
+    passportReady: true,
+  });
+
+  assert.equal(hotelReq.valid, true);
+  assert.equal(hotelReq.sanitized?.serviceType, 'hotel-booking');
+  assert.equal(hotelReq.sanitized?.serviceLabel, 'Hotel Booking');
+  assert.equal(hotelReq.sanitized?.packageTitle, 'Hotel Booking — Makkah al-Mukarramah — Haram View');
+
+  const ziyaratReq = validateInquiry({
+    serviceType: 'ziyarats',
+    serviceOption: 'Makkah & Madinah Guided Ziyarats',
+    fullName: 'Sana Ullah',
+    email: 'sana@example.pk',
+    phone: '+92 308 0002945',
+    travelersCount: 6,
+    departureMonth: 'March 2027 (Ramadan)',
+    passportReady: true,
+  });
+  assert.equal(ziyaratReq.valid, true);
+  assert.equal(ziyaratReq.sanitized?.serviceType, 'ziyarats');
+});
+
 test('generateReferenceCode produces predictable formatted code', () => {
   const code = generateReferenceCode(new Date('2026-12-01T10:00:00Z'), 42);
   assert.equal(code, 'AK-202612-0042');

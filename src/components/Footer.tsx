@@ -1,4 +1,5 @@
 import React from 'react';
+import { COMPANY_INFO, REGIONAL_OFFICES } from '../data/companyInfo';
 import type { AppRoute } from './Navbar';
 
 interface FooterProps {
@@ -15,16 +16,29 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   return (
     <footer className="bg-[#082E22] text-white/85 border-t border-[#C9A227]/25">
       <div className="mx-auto max-w-7xl px-6 sm:px-8 py-16 lg:py-20">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-12 lg:gap-16">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-12 lg:gap-14">
           <div className="md:col-span-5 space-y-4">
             <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-wide text-white">
-              ABR E KARAM INTERNATIONAL TRAVELS
+              {COMPANY_INFO.brandTitle}
             </h2>
-            <p className="text-sm leading-relaxed text-white/75 max-w-md">
-              Dedicated to dignified Umrah arrangements from Pakistan to the Two Holy
-              Mosques, combining direct Saudi Airways routing out of Islamabad with attentive
-              hospitality in Makkah al-Mukarramah and Madinah al-Munawwarah.
+            <p className="text-xs uppercase tracking-[0.14em] text-[#DFC36B]">
+              {COMPANY_INFO.officeName}
             </p>
+            <p className="text-sm leading-relaxed text-white/75 max-w-md">
+              Air Tickets, Umrah Packages, Hotel Booking, Tour Packages, Travel Insurance, and
+              guided Ziyarats across Pakistan and Azad Kashmir with authorized Saudi Airlines &
+              Etihad Airways dealership.
+            </p>
+
+            <div className="pt-2">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#DFC36B]">
+                Regional Branches
+              </p>
+              <p className="mt-1.5 text-xs leading-relaxed text-white/70">
+                Islamabad (Head Office) ·{' '}
+                {REGIONAL_OFFICES.map((office) => office.city).join(' · ')}
+              </p>
+            </div>
           </div>
 
           <div className="md:col-span-3 space-y-4">
@@ -82,26 +96,37 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
 
           <div className="md:col-span-4 space-y-4">
             <h3 className="text-xs font-semibold tracking-[0.16em] uppercase text-[#DFC36B]">
-              Islamabad Consultation Desk
+              Islamabad Head Office
             </h3>
             <div className="space-y-2 text-sm text-white/80">
-              <p>
-                Office No. 10, 2nd Floor, Gulberg Icon 2, Gulberg Greens Block A, Islamabad, 44000,
-                Pakistan
+              <p>{COMPANY_INFO.headOfficeAddress}</p>
+              <p className="tabular-nums">
+                Contact: {COMPANY_INFO.phones[0]} · {COMPANY_INFO.phones[1]}
               </p>
-              <p className="tabular-nums">Telephone & WhatsApp: +92 308 0002945</p>
-              <p>Email: reservations@abrekaramtravels.pk</p>
-              <p className="text-white/60 pt-1">Monday – Saturday · 10:00 AM – 7:00 PM PKT</p>
+              <div className="space-y-1">
+                <a
+                  href={`mailto:${COMPANY_INFO.emails[0]}`}
+                  className="block hover:text-[#DFC36B] transition-colors"
+                >
+                  {COMPANY_INFO.emails[0]}
+                </a>
+                <a
+                  href={`mailto:${COMPANY_INFO.emails[1]}`}
+                  className="block hover:text-[#DFC36B] transition-colors"
+                >
+                  {COMPANY_INFO.emails[1]}
+                </a>
+              </div>
+              <p className="text-white/60 pt-1">{COMPANY_INFO.officeHours}</p>
             </div>
           </div>
         </div>
 
         <div className="mt-14 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-white/60">
           <p>
-            &copy; {new Date().getFullYear()} ABR E KARAM INTERNATIONAL TRAVELS. All rights
-            reserved.
+            &copy; {new Date().getFullYear()} {COMPANY_INFO.brandTitle}. All rights reserved.
           </p>
-          <p>Islamabad (ISB) — Jeddah (JED) · Saudi Airways Umrah Operations</p>
+          <p>Islamabad · Lahore · Punjab · Azad Kashmir — Authorized Air & Umrah Desk</p>
         </div>
       </div>
     </footer>

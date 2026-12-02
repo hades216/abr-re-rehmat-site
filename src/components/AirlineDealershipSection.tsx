@@ -252,6 +252,7 @@ export const AirlineDealershipSection: React.FC<AirlineDealershipSectionProps> =
         returnDate: '2027-02-02',
         adults: 2,
         children: 0,
+        infants: 0,
         cabinClass: 'economy',
       },
       carrier.flightId
