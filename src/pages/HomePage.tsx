@@ -216,7 +216,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             transition={{ duration: 0.75, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
             className="font-display text-[clamp(2.25rem,4.6vw,4.15rem)] leading-[1.12] font-semibold tracking-tight text-white text-balance"
           >
-            Greetings from ABR E KARAM INTERNATIONAL TRAVELS
+            Greetings from ABR E KARAM AVIATION
           </motion.h1>
 
           <motion.p
