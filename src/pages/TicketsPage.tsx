@@ -12,10 +12,7 @@ import {
 import { IslamicAccent } from '../components/IslamicAccent';
 import { GoldLineReveal, Reveal } from '../components/Reveal';
 import { AIRPORTS, getAirportByCode } from '../data/flightRoutes';
-import { formatPkr } from '../utils/inquiryLogic';
 import {
-  computeMultiCityFareBreakdown,
-  computeTicketFareBreakdown,
   DEFAULT_MULTI_CITY_LEGS,
   findMatchingFlights,
   formatTravelersSummary,
@@ -45,7 +42,6 @@ interface TicketConfirmation {
   returnDate: string;
   multiCityLegs?: SanitizedMultiCityLeg[];
   travelersLabel: string;
-  formattedTotal: string;
 }
 
 export const TicketsPage: React.FC<TicketsPageProps> = ({
@@ -122,37 +118,6 @@ export const TicketsPage: React.FC<TicketsPageProps> = ({
   const multiCityAllValid =
     tripType === 'multi-city' &&
     multiCityLegOptions.every((entry) => entry.selected !== null);
-
-  const fareBreakdown = useMemo(() => {
-    if (tripType === 'multi-city') {
-      if (!multiCityAllValid) return null;
-      return computeMultiCityFareBreakdown(
-        multiCityLegOptions.map((entry) => entry.selected!.baseOneWayEconomyPkr),
-        cabinClass,
-        adults,
-        children,
-        infants
-      );
-    }
-    if (!selectedFlight) return null;
-    return computeTicketFareBreakdown(
-      selectedFlight.baseOneWayEconomyPkr,
-      tripType,
-      cabinClass,
-      adults,
-      children,
-      infants
-    );
-  }, [
-    tripType,
-    multiCityAllValid,
-    multiCityLegOptions,
-    selectedFlight,
-    cabinClass,
-    adults,
-    children,
-    infants,
-  ]);
 
   const originAirport = getAirportByCode(origin);
   const destinationAirport = getAirportByCode(destination);
@@ -307,7 +272,6 @@ export const TicketsPage: React.FC<TicketsPageProps> = ({
         returnDate: s.returnDate,
         multiCityLegs: s.multiCityLegs,
         travelersLabel: formatTravelersSummary(s.adults, s.children, s.infants),
-        formattedTotal: formatPkr(s.totalFarePkr),
       });
     } catch {
       setServerError(
@@ -339,8 +303,8 @@ export const TicketsPage: React.FC<TicketsPageProps> = ({
               Book International & Umrah Air Tickets
             </h1>
             <p className="mt-5 text-base sm:text-lg leading-relaxed text-white/85">
-              One-Way, Return, and Multi-City fares for Adults, Children, and Infants aboard
-              Saudi Airways, Etihad Airways, PIA, Emirates, and Qatar Airways.
+              One-Way, Return, and Multi-City flight inquiries for Adults, Children, and
+              Infants aboard Saudi Airways, Etihad Airways, PIA, Emirates, and Qatar Airways.
             </p>
           </div>
         </div>
@@ -402,7 +366,7 @@ export const TicketsPage: React.FC<TicketsPageProps> = ({
               </div>
 
               <p className="text-xs text-[#1C2220]/65">
-                All ticket fares displayed in PKR inclusive of estimated taxes
+                Contact our Islamabad desk for live seat availability and fare quotations
               </p>
             </div>
 
@@ -713,14 +677,6 @@ export const TicketsPage: React.FC<TicketsPageProps> = ({
                       <div className="space-y-3">
                         {options.map((option) => {
                           const isLegPicked = option.id === selected?.id;
-                          const legFare = computeTicketFareBreakdown(
-                            option.baseOneWayEconomyPkr,
-                            'one-way',
-                            cabinClass,
-                            adults,
-                            children,
-                            infants
-                          );
                           return (
                             <div
                               key={option.id}
@@ -744,8 +700,8 @@ export const TicketsPage: React.FC<TicketsPageProps> = ({
                               </div>
 
                               <div className="flex items-center justify-between sm:justify-end gap-4">
-                                <span className="font-display text-xl font-semibold text-[#0B3D2E] tabular-nums">
-                                  {legFare.formattedTotal}
+                                <span className="text-xs font-semibold uppercase tracking-wider text-[#0B3D2E]/80">
+                                  On Query
                                 </span>
                                 <button
                                   type="button"
@@ -770,20 +726,12 @@ export const TicketsPage: React.FC<TicketsPageProps> = ({
             ) : matchingFlights.length === 0 ? (
               <div className="bg-white border border-[#0B3D2E]/12 rounded-sm p-8 text-sm text-[#1C2220]/75">
                 Please choose different departure and destination airports to view available
-                flight schedules and fares.
+                flight schedules and options.
               </div>
             ) : (
               <div className="space-y-4">
                 {matchingFlights.map((flight) => {
                   const isSelected = flight.id === selectedFlight?.id;
-                  const fare = computeTicketFareBreakdown(
-                    flight.baseOneWayEconomyPkr,
-                    tripType,
-                    cabinClass,
-                    adults,
-                    children,
-                    infants
-                  );
 
                   return (
                     <Reveal key={flight.id}>
@@ -851,11 +799,11 @@ export const TicketsPage: React.FC<TicketsPageProps> = ({
 
                           <div className="sm:text-right flex sm:flex-col items-center sm:items-end justify-between gap-3 pt-3 sm:pt-0 border-t sm:border-t-0 border-[#0B3D2E]/10">
                             <div>
-                              <p className="text-xs text-[#1C2220]/60 tabular-nums">
-                                {fare.formattedPerAdult} / adult
+                              <p className="text-[11px] uppercase tracking-wider text-[#1C2220]/55">
+                                {travelersSummary}
                               </p>
-                              <p className="font-display text-3xl font-semibold text-[#0B3D2E] tabular-nums">
-                                {fare.formattedTotal}
+                              <p className="font-display text-2xl font-semibold text-[#0B3D2E]">
+                                Contact for Fare
                               </p>
                             </div>
 
@@ -868,7 +816,7 @@ export const TicketsPage: React.FC<TicketsPageProps> = ({
                                   : 'bg-[#0B3D2E] text-white hover:bg-[#114D3B]'
                               }`}
                             >
-                              {isSelected ? 'Selected for Booking' : 'Select Flight'}
+                              {isSelected ? 'Selected for Inquiry' : 'Inquire Flight'}
                             </button>
                           </div>
                         </div>
@@ -947,9 +895,9 @@ export const TicketsPage: React.FC<TicketsPageProps> = ({
                     </dd>
                   </div>
                   <div className="flex justify-between pt-3 border-t border-[#0B3D2E]/10">
-                    <dt className="font-semibold text-[#1C2220]">Estimated Total Fare</dt>
-                    <dd className="font-display text-2xl font-semibold text-[#0B3D2E] tabular-nums">
-                      {confirmation.formattedTotal}
+                    <dt className="font-semibold text-[#1C2220]">Fare Quote</dt>
+                    <dd className="font-semibold text-[#0B3D2E]">
+                      Shared upon desk confirmation
                     </dd>
                   </div>
                 </dl>
@@ -978,7 +926,7 @@ export const TicketsPage: React.FC<TicketsPageProps> = ({
                   <span>Passenger Ticketing Request</span>
                 </div>
 
-                {fareBreakdown && (
+                {(tripType === 'multi-city' ? multiCityAllValid : Boolean(selectedFlight)) && (
                   <div className="p-4 bg-[#F5F1E8] border border-[#C9A227]/35 rounded-sm space-y-2 text-xs">
                     <div className="flex items-center justify-between font-semibold text-[#0B3D2E]">
                       <span>
@@ -999,11 +947,9 @@ export const TicketsPage: React.FC<TicketsPageProps> = ({
                       <span>{travelersSummary}</span>
                     </div>
                     <div className="pt-2 border-t border-[#0B3D2E]/10 flex items-baseline justify-between">
-                      <span className="text-[#1C2220]/75">
-                        Total (incl. estimated taxes)
-                      </span>
-                      <span className="font-display text-2xl font-semibold text-[#0B3D2E] tabular-nums">
-                        {fareBreakdown.formattedTotal}
+                      <span className="text-[#1C2220]/75">Fare Pricing</span>
+                      <span className="font-semibold text-[#0B3D2E]">
+                        Provided on Query
                       </span>
                     </div>
                   </div>
@@ -1150,8 +1096,8 @@ export const TicketsPage: React.FC<TicketsPageProps> = ({
                 <div className="flex items-start gap-2.5 pt-2 text-xs text-[#1C2220]/65">
                   <ShieldCheck className="w-4 h-4 text-[#C9A227] shrink-0 mt-0.5" aria-hidden="true" />
                   <span>
-                    PNR reservation and e-ticket issuance are handled directly by our
-                    Islamabad ticketing desk with transparent PKR pricing.
+                    PNR reservation, fare confirmation, and e-ticket issuance are handled
+                    directly by our Islamabad ticketing desk upon receiving your query.
                   </span>
                 </div>
               </form>

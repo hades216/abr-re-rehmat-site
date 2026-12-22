@@ -61,7 +61,7 @@ export const TRAVEL_SERVICES: TravelServiceItem[] = [
       'Authorized ticketing for Saudi Airlines, Etihad Airways, PIA, Qatar Airways, and Emirates for Adults, Children, and Infants.',
     highlights: [
       'One-Way, Return & Multi-City itineraries',
-      'Adult, Child & Infant fare calculation',
+      'Adult, Child & Infant ticket inquiries',
       'Umrah, Gulf, UK & Worldwide sectors',
     ],
     actionLabel: 'Search & Book Flights',
@@ -101,7 +101,7 @@ export const TRAVEL_SERVICES: TravelServiceItem[] = [
     highlights: [
       'Flights, hotels & airport transfers bundled',
       'Custom family & corporate group dates',
-      'Transparent PKR holiday quotations',
+      'Custom holiday quotations on query',
     ],
     actionLabel: 'Plan Tour Package',
   },

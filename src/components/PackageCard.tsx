@@ -5,7 +5,6 @@ import {
   type OccupancyType,
   type UmrahPackage,
 } from '../data/umrahPackages';
-import { formatPkr } from '../utils/inquiryLogic';
 
 interface PackageCardProps {
   pkg: UmrahPackage;
@@ -107,10 +106,10 @@ export const PackageCard: React.FC<PackageCardProps> = ({
             })}
           </div>
 
-          <div className="mt-4 flex items-baseline justify-between">
-            <span className="text-xs text-[#1C2220]/65">Per Pilgrim Starting Fare</span>
-            <span className="font-display text-2xl sm:text-3xl font-semibold text-[#0B3D2E] tabular-nums">
-              {formatPkr(pkg.ratesPkr[selectedOccupancy])}
+          <div className="mt-4 flex items-baseline justify-between gap-3">
+            <span className="text-xs text-[#1C2220]/65">Package Pricing</span>
+            <span className="font-display text-xl sm:text-2xl font-semibold text-[#0B3D2E]">
+              Contact for Quote
             </span>
           </div>
         </div>
@@ -132,7 +131,7 @@ export const PackageCard: React.FC<PackageCardProps> = ({
             onClick={() => onRequestReservation(pkg.id, selectedOccupancy)}
             className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-5 text-xs font-semibold uppercase tracking-wider text-white bg-[#0B3D2E] hover:bg-[#114D3B] rounded-sm transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B3D2E]"
           >
-            <span>Request Reservation</span>
+            <span>Inquire for Quote</span>
             <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
           <button

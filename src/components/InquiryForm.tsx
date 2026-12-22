@@ -8,7 +8,6 @@ import {
   type UmrahPackage,
 } from '../data/umrahPackages';
 import {
-  calculatePackageEstimate,
   SERVICE_LABELS,
   VALID_SERVICE_TYPES,
   validateInquiry,
@@ -30,7 +29,6 @@ interface SubmittedConfirmation {
   occupancyLabel: string;
   travelersCount: number;
   departureMonth: string;
-  estimatedTotal: string;
   fullName: string;
   email: string;
 }
@@ -49,7 +47,7 @@ const SERVICE_OPTIONS_MAP: Record<Exclude<ServiceCategoryId, 'umrah-packages'>, 
     'Saudi Airways — Islamabad / Lahore / Karachi to Jeddah or Madinah',
     'Etihad Airways — Pakistan to Abu Dhabi / GCC / Worldwide',
     'PIA / Emirates / Qatar Airways — One-Way, Return or Multi-City',
-    'Umrah Group Return Fare Inquiry (Adult, Child & Infant)',
+    'Umrah Group Return Ticket Inquiry (Adult, Child & Infant)',
   ],
   'hotel-booking': [
     'Makkah al-Mukarramah — Haram-Adjacent Hotels',
@@ -125,14 +123,6 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
   const activeService = (formData.serviceType as ServiceCategoryId) || 'umrah-packages';
   const isUmrah = activeService === 'umrah-packages';
 
-  const estimate = isUmrah
-    ? calculatePackageEstimate(
-        formData.packageId,
-        formData.occupancy,
-        formData.travelersCount
-      )
-    : null;
-
   const handleSelectService = (nextService: ServiceCategoryId) => {
     setErrors({});
     setServerError('');
@@ -184,7 +174,6 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
         occupancyLabel: OCCUPANCY_LABELS[occKey].label,
         travelersCount: validation.sanitized.travelersCount,
         departureMonth: validation.sanitized.departureMonth,
-        estimatedTotal: estimate?.formattedTotal ?? 'Quotation Provided by Desk',
         fullName: validation.sanitized.fullName,
         email: validation.sanitized.email,
       });
@@ -232,14 +221,10 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
           </div>
           <div>
             <dt className="text-xs uppercase tracking-wider text-[#1C2220]/55">
-              {confirmation.serviceType === 'umrah-packages'
-                ? 'Estimated Package Total'
-                : 'Service Category'}
+              Pricing Status
             </dt>
-            <dd className="mt-1 font-semibold text-[#0B3D2E] tabular-nums">
-              {confirmation.serviceType === 'umrah-packages'
-                ? confirmation.estimatedTotal
-                : confirmation.serviceLabel}
+            <dd className="mt-1 font-semibold text-[#0B3D2E]">
+              Quote Provided on Contact
             </dd>
           </div>
           <div className="sm:col-span-2">
@@ -446,22 +431,14 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
             </div>
           </div>
 
-          {estimate && (
-            <div className="px-5 py-4 bg-[#F5F1E8] border border-[#C9A227]/35 rounded-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div className="text-xs text-[#1C2220]/75">
-                <span className="font-semibold text-[#0B3D2E]">Indicative Package Estimate</span>
-                <span aria-hidden="true" className="mx-2 text-[#C9A227]">
-                  ·
-                </span>
-                <span className="tabular-nums">
-                  {estimate.formattedPerPerson} per pilgrim
-                </span>
-              </div>
-              <div className="font-display text-2xl font-semibold text-[#0B3D2E] tabular-nums">
-                {estimate.formattedTotal}
-              </div>
-            </div>
-          )}
+          <div className="px-5 py-4 bg-[#F5F1E8] border border-[#C9A227]/35 rounded-sm flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+            <span className="text-xs font-semibold uppercase tracking-[0.1em] text-[#0B3D2E]">
+              Pricing & Availability
+            </span>
+            <span className="text-xs text-[#1C2220]/75">
+              Shared directly by our Islamabad desk upon receiving your query
+            </span>
+          </div>
         </>
       ) : (
         <>

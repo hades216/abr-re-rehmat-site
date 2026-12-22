@@ -8,7 +8,6 @@ import {
   type OccupancyType,
   type UmrahPackage,
 } from '../data/umrahPackages';
-import { calculatePackageEstimate, formatPkr } from '../utils/inquiryLogic';
 
 interface PackagesPageProps {
   selectedPackageId: UmrahPackage['id'];
@@ -38,8 +37,6 @@ export const PackagesPage: React.FC<PackagesPageProps> = ({
   const activePackage =
     UMRAH_PACKAGES.find((item) => item.id === selectedPackageId) ?? UMRAH_PACKAGES[0];
 
-  const estimate = calculatePackageEstimate(activePackage.id, occupancy, travelersCount);
-
   return (
     <div className="bg-[#F9F7F2] min-h-screen">
       {/* Page Banner */}
@@ -61,8 +58,8 @@ export const PackagesPage: React.FC<PackagesPageProps> = ({
             </h1>
             <p className="mt-5 text-base sm:text-lg leading-relaxed text-white/85">
               Compare our 21-Days and 15-Days Saudi Airways departures from Islamabad (ISB) to
-              Jeddah (JED), inspect day-by-day schedules, and calculate your family’s fare by
-              room sharing tier.
+              Jeddah (JED), inspect day-by-day schedules, and contact our desk for current
+              seasonal pricing and availability.
             </p>
           </div>
         </div>
@@ -82,7 +79,7 @@ export const PackagesPage: React.FC<PackagesPageProps> = ({
                 </h2>
               </div>
               <p className="text-xs text-[#1C2220]/65">
-                All fares listed in Pakistani Rupees (PKR) per pilgrim
+                Contact our Islamabad desk for current rates and group quotations
               </p>
             </div>
 
@@ -94,8 +91,7 @@ export const PackagesPage: React.FC<PackagesPageProps> = ({
                     <th className="py-4 px-5 font-semibold">Duration</th>
                     <th className="py-4 px-5 font-semibold">Makkah / Madinah</th>
                     <th className="py-4 px-5 font-semibold">Carrier & Route</th>
-                    <th className="py-4 px-5 font-semibold">Quad Sharing</th>
-                    <th className="py-4 px-5 font-semibold">Double Sharing</th>
+                    <th className="py-4 px-5 font-semibold">Pricing</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#0B3D2E]/10">
@@ -126,11 +122,14 @@ export const PackagesPage: React.FC<PackagesPageProps> = ({
                         <td className="py-4 px-5 whitespace-nowrap">
                           {pkg.airline} ({pkg.route})
                         </td>
-                        <td className="py-4 px-5 font-semibold text-[#0B3D2E] tabular-nums whitespace-nowrap">
-                          {formatPkr(pkg.ratesPkr.quad)}
-                        </td>
-                        <td className="py-4 px-5 font-semibold text-[#0B3D2E] tabular-nums whitespace-nowrap">
-                          {formatPkr(pkg.ratesPkr.double)}
+                        <td className="py-4 px-5 font-semibold text-[#0B3D2E] whitespace-nowrap">
+                          <button
+                            type="button"
+                            onClick={() => onReservePackage(pkg.id, occupancy, travelersCount)}
+                            className="text-xs font-semibold uppercase tracking-wider text-[#0B3D2E] hover:text-[#C9A227] underline underline-offset-4 cursor-pointer"
+                          >
+                            Contact for Quote
+                          </button>
                         </td>
                       </tr>
                     );
@@ -329,8 +328,8 @@ export const PackagesPage: React.FC<PackagesPageProps> = ({
                               {OCCUPANCY_LABELS[tier].detail}
                             </p>
                           </div>
-                          <span className="font-semibold text-sm tabular-nums">
-                            {formatPkr(activePackage.ratesPkr[tier])}
+                          <span className="text-xs font-semibold uppercase tracking-wider opacity-85 whitespace-nowrap">
+                            On Query
                           </span>
                         </button>
                       );
@@ -380,26 +379,18 @@ export const PackagesPage: React.FC<PackagesPageProps> = ({
                   </div>
                 </div>
 
-                {/* Estimate Display */}
-                {estimate && (
-                  <div className="mt-6 pt-6 border-t border-[#0B3D2E]/10 space-y-2">
-                    <div className="flex justify-between text-xs text-[#1C2220]/70 tabular-nums">
-                      <span>
-                        {OCCUPANCY_LABELS[occupancy].label} × {travelersCount}{' '}
-                        {travelersCount === 1 ? 'Pilgrim' : 'Pilgrims'}
-                      </span>
-                      <span>{estimate.formattedPerPerson} each</span>
-                    </div>
-                    <div className="flex items-baseline justify-between">
-                      <span className="text-sm font-semibold text-[#1C2220]">
-                        Estimated Total
-                      </span>
-                      <span className="font-display text-3xl font-semibold text-[#0B3D2E] tabular-nums">
-                        {estimate.formattedTotal}
-                      </span>
-                    </div>
-                  </div>
-                )}
+                {/* Contact for Quote Notice */}
+                <div className="mt-6 pt-6 border-t border-[#0B3D2E]/10 space-y-1.5">
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#C9A227]">
+                    Custom Quotation
+                  </p>
+                  <p className="text-sm text-[#1C2220]/75 leading-relaxed">
+                    Rates vary by departure date and hotel availability. Submit your query to
+                    receive an exact quote for {travelersCount}{' '}
+                    {travelersCount === 1 ? 'pilgrim' : 'pilgrims'} (
+                    {OCCUPANCY_LABELS[occupancy].label}).
+                  </p>
+                </div>
 
                 <button
                   type="button"
@@ -408,7 +399,7 @@ export const PackagesPage: React.FC<PackagesPageProps> = ({
                   }
                   className="mt-6 w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 text-xs font-semibold uppercase tracking-[0.14em] text-white bg-[#0B3D2E] hover:bg-[#114D3B] rounded-sm transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B3D2E]"
                 >
-                  <span>Reserve This Package</span>
+                  <span>Contact for Quotation</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>

@@ -2,8 +2,6 @@ import React, { useMemo, useState } from 'react';
 import { ArrowLeftRight, ArrowRight, Plane, Plus, Trash2 } from 'lucide-react';
 import { AIRPORTS, type FlightRouteOption } from '../data/flightRoutes';
 import {
-  computeMultiCityFareBreakdown,
-  computeTicketFareBreakdown,
   DEFAULT_MULTI_CITY_LEGS,
   findMatchingFlights,
   formatTravelersSummary,
@@ -44,17 +42,8 @@ export const FlightTicketingDesk: React.FC<FlightTicketingDeskProps> = ({
       return { leg, flight };
     });
     const allValid = resolvedLegs.every((item) => item.flight !== null);
-    const totalFare = allValid
-      ? computeMultiCityFareBreakdown(
-          resolvedLegs.map((item) => item.flight!.baseOneWayEconomyPkr),
-          cabinClass,
-          adults,
-          children,
-          infants
-        )
-      : null;
-    return { resolvedLegs, allValid, totalFare };
-  }, [tripType, multiCityLegs, cabinClass, adults, children, infants]);
+    return { resolvedLegs, allValid };
+  }, [tripType, multiCityLegs]);
 
   const hasInvalidSingleRoute = tripType !== 'multi-city' && origin === destination;
   const hasInvalidMultiRoute =
@@ -136,64 +125,54 @@ export const FlightTicketingDesk: React.FC<FlightTicketingDeskProps> = ({
 
   const travelersLabel = formatTravelersSummary(adults, children, infants);
 
-  const renderPreviewRow = (flight: FlightRouteOption) => {
-    const fare = computeTicketFareBreakdown(
-      flight.baseOneWayEconomyPkr,
-      tripType,
-      cabinClass,
-      adults,
-      children,
-      infants
-    );
-    return (
-      <div
-        key={flight.id}
-        className="py-4 px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#F9F7F2] transition-colors"
-      >
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-[#0B3D2E] tabular-nums">
-            <span className="font-semibold">{flight.airline}</span>
-            <span aria-hidden="true" className="text-[#C9A227]">
-              ·
-            </span>
-            <span>{flight.flightNumber}</span>
-            <span aria-hidden="true" className="text-[#C9A227]">
-              ·
-            </span>
-            <span>{flight.stops === 0 ? 'Direct' : `1 Stop (${flight.stopCity})`}</span>
-            <span aria-hidden="true" className="text-[#C9A227]">
-              ·
-            </span>
-            <span>{flight.durationLabel}</span>
-          </div>
-          <p className="text-xs text-[#1C2220]/65 tabular-nums">
-            {flight.origin} {flight.departureTime} → {flight.destination} {flight.arrivalTime}{' '}
-            · Baggage:{' '}
-            {cabinClass === 'business' ? flight.baggageBusiness : flight.baggageEconomy}
+  const renderPreviewRow = (flight: FlightRouteOption) => (
+    <div
+      key={flight.id}
+      className="py-4 px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#F9F7F2] transition-colors"
+    >
+      <div className="space-y-1">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-[#0B3D2E] tabular-nums">
+          <span className="font-semibold">{flight.airline}</span>
+          <span aria-hidden="true" className="text-[#C9A227]">
+            ·
+          </span>
+          <span>{flight.flightNumber}</span>
+          <span aria-hidden="true" className="text-[#C9A227]">
+            ·
+          </span>
+          <span>{flight.stops === 0 ? 'Direct' : `1 Stop (${flight.stopCity})`}</span>
+          <span aria-hidden="true" className="text-[#C9A227]">
+            ·
+          </span>
+          <span>{flight.durationLabel}</span>
+        </div>
+        <p className="text-xs text-[#1C2220]/65 tabular-nums">
+          {flight.origin} {flight.departureTime} → {flight.destination} {flight.arrivalTime}{' '}
+          · Baggage:{' '}
+          {cabinClass === 'business' ? flight.baggageBusiness : flight.baggageEconomy}
+        </p>
+      </div>
+
+      <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
+        <div className="text-left sm:text-right">
+          <p className="text-[11px] uppercase tracking-wider text-[#1C2220]/55">
+            {travelersLabel}
+          </p>
+          <p className="font-display text-xl font-semibold text-[#0B3D2E]">
+            Contact for Fare
           </p>
         </div>
-
-        <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
-          <div className="text-left sm:text-right">
-            <p className="text-[11px] uppercase tracking-wider text-[#1C2220]/55">
-              Est. Total ({travelersLabel})
-            </p>
-            <p className="font-display text-2xl font-semibold text-[#0B3D2E] tabular-nums">
-              {fare.formattedTotal}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => onSearchAndBook(currentCriteria, flight.id)}
-            className="inline-flex items-center justify-center gap-1.5 py-2.5 px-4 text-xs font-semibold uppercase tracking-wider text-white bg-[#0B3D2E] hover:bg-[#114D3B] rounded-sm transition-colors cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <span>Book Ticket</span>
-            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => onSearchAndBook(currentCriteria, flight.id)}
+          className="inline-flex items-center justify-center gap-1.5 py-2.5 px-4 text-xs font-semibold uppercase tracking-wider text-white bg-[#0B3D2E] hover:bg-[#114D3B] rounded-sm transition-colors cursor-pointer whitespace-nowrap shrink-0"
+        >
+          <span>Inquire Now</span>
+          <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+        </button>
       </div>
-    );
-  };
+    </div>
+  );
 
   return (
     <div className="bg-white border border-[#0B3D2E]/14 rounded-sm shadow-[0_16px_44px_rgba(11,61,46,0.06)] overflow-hidden">
@@ -523,7 +502,7 @@ export const FlightTicketingDesk: React.FC<FlightTicketingDeskProps> = ({
             disabled={hasInvalidSingleRoute || hasInvalidMultiRoute}
             className="w-full lg:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#0B3D2E] bg-[#C9A227] hover:bg-[#DFC36B] disabled:opacity-50 rounded-sm transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
-            <span>Search All Flights & Book</span>
+            <span>Search Flights & Inquire</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
@@ -535,12 +514,12 @@ export const FlightTicketingDesk: React.FC<FlightTicketingDeskProps> = ({
         )}
       </form>
 
-      {/* Live Matching Fares Preview */}
+      {/* Live Matching Flights Preview */}
       {tripType === 'multi-city' && multiCityPreview && multiCityPreview.allValid && (
         <div className="border-t border-[#0B3D2E]/12 bg-[#FCFBF8] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <p className="text-xs font-semibold uppercase tracking-wider text-[#0B3D2E]">
-              Multi-City Route Estimate ({multiCityLegs.length} Sectors)
+              Multi-City Route Summary ({multiCityLegs.length} Sectors)
             </p>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#1C2220]/75 tabular-nums">
               {multiCityPreview.resolvedLegs.map(({ leg, flight }, idx) => (
@@ -555,10 +534,10 @@ export const FlightTicketingDesk: React.FC<FlightTicketingDeskProps> = ({
           <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
             <div className="text-left sm:text-right">
               <p className="text-[11px] uppercase tracking-wider text-[#1C2220]/55">
-                Combined Est. ({travelersLabel})
+                {travelersLabel}
               </p>
-              <p className="font-display text-2xl font-semibold text-[#0B3D2E] tabular-nums">
-                {multiCityPreview.totalFare?.formattedTotal}
+              <p className="font-display text-xl font-semibold text-[#0B3D2E]">
+                Contact for Fare
               </p>
             </div>
             <button
@@ -566,7 +545,7 @@ export const FlightTicketingDesk: React.FC<FlightTicketingDeskProps> = ({
               onClick={() => onSearchAndBook(currentCriteria)}
               className="inline-flex items-center justify-center gap-1.5 py-2.5 px-4 text-xs font-semibold uppercase tracking-wider text-white bg-[#0B3D2E] hover:bg-[#114D3B] rounded-sm transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
-              <span>Continue Booking</span>
+              <span>Inquire Now</span>
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           </div>

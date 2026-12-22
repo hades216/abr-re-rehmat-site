@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Facebook, Instagram } from 'lucide-react';
 import { AirlineDealershipSection } from '../components/AirlineDealershipSection';
 import { BrandLogo } from '../components/BrandLogo';
 import { FlightTicketingDesk } from '../components/FlightTicketingDesk';
@@ -10,7 +10,7 @@ import { IslamicAccent } from '../components/IslamicAccent';
 import { GoldLineReveal, Reveal } from '../components/Reveal';
 import { PackageCard } from '../components/PackageCard';
 import { ServicesShowcase } from '../components/ServicesShowcase';
-import type { ServiceCategoryId } from '../data/companyInfo';
+import { COMPANY_INFO, type ServiceCategoryId } from '../data/companyInfo';
 import { UMRAH_PACKAGES, type OccupancyType, type UmrahPackage } from '../data/umrahPackages';
 import type { TicketSearchCriteria } from '../utils/ticketingLogic';
 
@@ -254,6 +254,45 @@ export const HomePage: React.FC<HomePageProps> = ({
               Contact Us
             </button>
           </motion.div>
+
+          {/* Subtle Social Links Row */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 0.34, ease: [0.16, 1, 0.3, 1] }}
+            className="mt-8 flex items-center justify-center gap-4"
+          >
+            <span
+              aria-hidden="true"
+              className="h-px w-10 sm:w-14 bg-gradient-to-r from-transparent to-[#DFC36B]/55"
+            />
+            <div className="flex items-center gap-3">
+              <a
+                href={COMPANY_INFO.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Follow Abr E Karam Aviation on Instagram"
+                title={`Instagram: ${COMPANY_INFO.instagramHandle}`}
+                className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-[#DFC36B]/45 bg-[#06241B]/55 backdrop-blur-sm text-[#DFC36B] hover:bg-[#DFC36B] hover:text-[#0B3D2E] hover:border-[#DFC36B] hover:-translate-y-0.5 transition-[background-color,color,border-color,transform] duration-200 shadow-[0_6px_18px_rgba(0,0,0,0.28)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                <Instagram className="w-[18px] h-[18px]" aria-hidden="true" />
+              </a>
+              <a
+                href={COMPANY_INFO.facebookUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Follow Abr E Karam Aviation on Facebook"
+                title={`Facebook: ${COMPANY_INFO.facebookHandle}`}
+                className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-[#DFC36B]/45 bg-[#06241B]/55 backdrop-blur-sm text-[#DFC36B] hover:bg-[#DFC36B] hover:text-[#0B3D2E] hover:border-[#DFC36B] hover:-translate-y-0.5 transition-[background-color,color,border-color,transform] duration-200 shadow-[0_6px_18px_rgba(0,0,0,0.28)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                <Facebook className="w-[18px] h-[18px]" aria-hidden="true" />
+              </a>
+            </div>
+            <span
+              aria-hidden="true"
+              className="h-px w-10 sm:w-14 bg-gradient-to-l from-transparent to-[#DFC36B]/55"
+            />
+          </motion.div>
         </div>
 
         {/* Subtle Sanctuary Backdrop Switcher */}
@@ -339,8 +378,9 @@ export const HomePage: React.FC<HomePageProps> = ({
             </h2>
             <GoldLineReveal className="mt-5 max-w-xs" />
             <p className="mt-5 text-base leading-relaxed text-[#1C2220]/75">
-              Search One-Way, Return, or Multi-City fares for Adults, Children, and Infants
-              across Saudi Airways, Etihad Airways, PIA, Emirates, and Qatar Airways.
+              Select One-Way, Return, or Multi-City routes for Adults, Children, and Infants
+              across Saudi Airways, Etihad Airways, PIA, Emirates, and Qatar Airways and
+              contact our desk for live fare quotations.
             </p>
           </Reveal>
 
@@ -448,9 +488,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                   Plan Your Family’s Umrah with Confidence
                 </h2>
                 <p className="mt-4 text-sm sm:text-base leading-relaxed text-[#1C2220]/75">
-                  Submit your booking request directly below to select between our 21-Days and
+                  Submit your booking query directly below to select between our 21-Days and
                   15-Days Saudi Airways departures, confirm hotel proximity for elderly parents,
-                  and receive transparent PKR pricing with no hidden additions.
+                  and contact our desk for current pricing and availability.
                 </p>
 
                 <div className="mt-6 pt-6 border-t border-[#0B3D2E]/10 flex flex-wrap gap-3">

@@ -136,7 +136,7 @@ export const AirlineDealershipSection: React.FC<AirlineDealershipSectionProps> =
                     tabIndex={dupIndex === 1 ? -1 : undefined}
                     onClick={() => handleSelectCarrier(carrier)}
                     aria-label={`View flights and book ${carrier.name}`}
-                    title={`Click to view ${carrier.name} fares`}
+                    title={`Click to inquire about ${carrier.name} flights`}
                     className="inline-flex items-center justify-center p-1 bg-transparent border-0 opacity-95 hover:opacity-100 hover:scale-[1.06] transition-[opacity,transform] duration-200 cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-6 focus-visible:outline-[#0B3D2E]"
                   >
                     <img
