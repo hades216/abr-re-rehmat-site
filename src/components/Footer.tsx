@@ -126,7 +126,23 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           <p>
             &copy; {new Date().getFullYear()} {COMPANY_INFO.brandTitle}. All rights reserved.
           </p>
-          <p>Islamabad · Lahore · Punjab · Azad Kashmir — Authorized Air & Umrah Desk</p>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+            <p>Islamabad · Lahore · Punjab · Azad Kashmir — Authorized Air & Umrah Desk</p>
+            <span aria-hidden="true" className="hidden sm:inline text-white/30">
+              |
+            </span>
+            <p>
+              Powered by{' '}
+              <a
+                href="https://magnatecreative.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#DFC36B] hover:text-white transition-colors underline-offset-4 hover:underline"
+              >
+                magnatecreative.com
+              </a>
+            </p>
+          </div>
         </div>
       </div>
     </footer>
