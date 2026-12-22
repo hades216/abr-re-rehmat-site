@@ -1,0 +1,13 @@
+.git
+.aistudio
+.playwright-cli
+.netlify
+node_modules
+dist
+data
+netlify
+netlify.toml
+*.log
+.env*
+!.env.example
+src/**/*.test.ts
