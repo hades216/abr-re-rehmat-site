@@ -35,6 +35,10 @@ export const COMPANY_INFO = {
     lat: 33.6165534,
     lng: 73.1669331,
   },
+  instagramUrl: 'https://www.instagram.com/abrekaramaviation/',
+  instagramHandle: '@abrekaramaviation',
+  facebookUrl: 'https://www.facebook.com/AbrEKaramAviation',
+  facebookHandle: 'AbrEKaramAviation',
 };
 
 export const REGIONAL_OFFICES: BranchOffice[] = [

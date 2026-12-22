@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Building2, Clock, Mail, MapPin, Phone } from 'lucide-react';
+import { Building2, Clock, Facebook, Instagram, Mail, MapPin, Phone } from 'lucide-react';
 import { IslamicAccent } from '../components/IslamicAccent';
 import { InquiryForm } from '../components/InquiryForm';
 import { Reveal } from '../components/Reveal';
@@ -132,6 +132,34 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                       Consultation Hours
                     </h3>
                     <p className="mt-1 text-sm text-[#1C2220]/85">{COMPANY_INFO.officeHours}</p>
+                  </div>
+                </div>
+
+                <div className="p-6 flex items-start gap-4">
+                  <Instagram className="w-5 h-5 text-[#C9A227] shrink-0 mt-0.5" aria-hidden="true" />
+                  <div>
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-[#0B3D2E]">
+                      Social Media
+                    </h3>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+                      <a
+                        href={COMPANY_INFO.instagramUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 font-medium text-[#0B3D2E] hover:text-[#C9A227] transition-colors"
+                      >
+                        <span>Instagram ({COMPANY_INFO.instagramHandle})</span>
+                      </a>
+                      <a
+                        href={COMPANY_INFO.facebookUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 font-medium text-[#0B3D2E] hover:text-[#C9A227] transition-colors"
+                      >
+                        <Facebook className="w-4 h-4 text-[#C9A227] shrink-0" aria-hidden="true" />
+                        <span>Facebook ({COMPANY_INFO.facebookHandle})</span>
+                      </a>
+                    </div>
                   </div>
                 </div>
               </div>

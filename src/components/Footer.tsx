@@ -1,4 +1,5 @@
 import React from 'react';
+import { Facebook, Instagram } from 'lucide-react';
 import { COMPANY_INFO, REGIONAL_OFFICES } from '../data/companyInfo';
 import { BrandLogo } from './BrandLogo';
 import type { AppRoute } from './Navbar';
@@ -124,6 +125,28 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 </a>
               </div>
               <p className="text-white/60 pt-1">{COMPANY_INFO.officeHours}</p>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2">
+                <a
+                  href={COMPANY_INFO.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Follow Abr E Karam Aviation on Instagram"
+                  className="inline-flex items-center gap-2 text-[#DFC36B] hover:text-white transition-colors"
+                >
+                  <Instagram className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>{COMPANY_INFO.instagramHandle}</span>
+                </a>
+                <a
+                  href={COMPANY_INFO.facebookUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Follow Abr E Karam Aviation on Facebook"
+                  className="inline-flex items-center gap-2 text-[#DFC36B] hover:text-white transition-colors"
+                >
+                  <Facebook className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>{COMPANY_INFO.facebookHandle}</span>
+                </a>
+              </div>
             </div>
           </div>
         </div>

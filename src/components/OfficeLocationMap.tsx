@@ -7,7 +7,7 @@ import {
   Pin,
   useAdvancedMarkerRef,
 } from '@vis.gl/react-google-maps';
-import { Building2, Clock, ExternalLink, Mail, MapPin, Phone } from 'lucide-react';
+import { Building2, Clock, ExternalLink, Facebook, Instagram, Mail, MapPin, Phone } from 'lucide-react';
 import { COMPANY_INFO, REGIONAL_OFFICES } from '../data/companyInfo';
 import { GoldLineReveal, Reveal } from './Reveal';
 
@@ -175,7 +175,7 @@ export const OfficeLocationMap: React.FC = () => {
               </dl>
             </div>
 
-            <div className="mt-7 pt-5 border-t border-[#0B3D2E]/10">
+            <div className="mt-7 pt-5 border-t border-[#0B3D2E]/10 flex flex-wrap items-center gap-2.5">
               <a
                 href={COMPANY_INFO.googleMapsUrl}
                 target="_blank"
@@ -185,6 +185,30 @@ export const OfficeLocationMap: React.FC = () => {
                 <span>Open in Google Maps</span>
                 <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               </a>
+              <div className="flex items-center gap-2.5 w-full sm:w-auto">
+                <a
+                  href={COMPANY_INFO.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Follow Abr E Karam Aviation on Instagram"
+                  title={`Instagram: ${COMPANY_INFO.instagramHandle}`}
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-3.5 py-3 text-xs font-semibold uppercase tracking-[0.1em] text-[#0B3D2E] border border-[#0B3D2E]/25 hover:border-[#C9A227] hover:bg-[#F9F7F2] rounded-sm transition-colors whitespace-nowrap"
+                >
+                  <Instagram className="w-4 h-4 text-[#C9A227] shrink-0" aria-hidden="true" />
+                  <span>Instagram</span>
+                </a>
+                <a
+                  href={COMPANY_INFO.facebookUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Follow Abr E Karam Aviation on Facebook"
+                  title={`Facebook: ${COMPANY_INFO.facebookHandle}`}
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-3.5 py-3 text-xs font-semibold uppercase tracking-[0.1em] text-[#0B3D2E] border border-[#0B3D2E]/25 hover:border-[#C9A227] hover:bg-[#F9F7F2] rounded-sm transition-colors whitespace-nowrap"
+                >
+                  <Facebook className="w-4 h-4 text-[#C9A227] shrink-0" aria-hidden="true" />
+                  <span>Facebook</span>
+                </a>
+              </div>
             </div>
           </Reveal>
 
