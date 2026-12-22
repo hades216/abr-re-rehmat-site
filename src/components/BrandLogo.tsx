@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 
 interface BrandLogoProps {
-  variant?: 'mark' | 'crest';
+  variant?: 'mark' | 'crest' | 'footer';
   className?: string;
 }
 
-const OFFICIAL_LOGO_SRC = '/assets/aistudio/image_93b48dba.png';
+const OFFICIAL_LOGO_SRC =
+  '/assets/aistudio/WhatsApp_Image_2026-12-22_at_5.40.31_PM_4af2e96f.jpeg';
 
 export const BrandLogo: React.FC<BrandLogoProps> = ({
   variant = 'mark',
@@ -15,34 +16,56 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
 
   if (variant === 'crest') {
     return (
-      <div className={`inline-flex items-center gap-5 select-none ${className}`}>
+      <div className={`inline-flex items-center gap-4 sm:gap-6 select-none ${className}`}>
         <span
           aria-hidden="true"
-          className="h-px w-12 sm:w-20 bg-gradient-to-r from-transparent to-[#C9A227]/80"
+          className="h-px w-10 sm:w-20 bg-gradient-to-r from-transparent to-[#DFC36B]/80"
         />
-        <div className="relative flex items-center justify-center w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white p-2 border-2 border-[#C9A227]/85 shadow-[0_12px_36px_rgba(0,0,0,0.38)] overflow-hidden shrink-0">
+        <div className="relative flex items-center justify-center w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-[#101418] p-2 border border-[#DFC36B]/80 ring-4 ring-[#06241B]/45 shadow-[0_18px_48px_rgba(0,0,0,0.52)] overflow-hidden shrink-0">
           {!imgError ? (
             <img
               src={OFFICIAL_LOGO_SRC}
-              alt="ABR E KARAM INTERNATIONAL TRAVELS official emblem"
+              alt="Abr E Karam Aviation Travel and Tours official logo"
               referrerPolicy="no-referrer"
               onError={() => setImgError(true)}
-              className="w-full h-full object-contain"
+              className="w-full h-full object-contain scale-[0.96]"
             />
           ) : (
-            <span className="font-display text-xl font-bold text-[#0B3D2E]">AK</span>
+            <span className="font-display text-2xl font-bold text-[#DFC36B]">AK</span>
           )}
         </div>
         <span
           aria-hidden="true"
-          className="h-px w-12 sm:w-20 bg-gradient-to-l from-transparent to-[#C9A227]/80"
+          className="h-px w-10 sm:w-20 bg-gradient-to-l from-transparent to-[#DFC36B]/80"
         />
       </div>
     );
   }
 
+  if (variant === 'footer') {
+    return (
+      <div
+        className={`relative inline-flex items-center justify-center w-20 h-20 rounded-xl bg-[#101418] border border-[#C9A227]/65 shadow-[0_10px_28px_rgba(0,0,0,0.35)] overflow-hidden shrink-0 ${className}`}
+      >
+        {!imgError ? (
+          <img
+            src={OFFICIAL_LOGO_SRC}
+            alt="Abr E Karam Aviation Travel and Tours emblem"
+            referrerPolicy="no-referrer"
+            onError={() => setImgError(true)}
+            className="w-full h-full object-cover scale-[1.06]"
+          />
+        ) : (
+          <span className="font-display text-lg font-bold text-[#DFC36B]">AK</span>
+        )}
+      </div>
+    );
+  }
+
   return (
-    <span className={`inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white p-0.5 border border-[#C9A227]/75 overflow-hidden shrink-0 ${className}`}>
+    <span
+      className={`inline-flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#101418] border border-[#DFC36B]/75 shadow-[0_4px_14px_rgba(0,0,0,0.3)] overflow-hidden shrink-0 ${className}`}
+    >
       {!imgError ? (
         <img
           src={OFFICIAL_LOGO_SRC}
@@ -50,10 +73,10 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
           aria-hidden="true"
           referrerPolicy="no-referrer"
           onError={() => setImgError(true)}
-          className="w-full h-full object-contain"
+          className="w-full h-full object-cover scale-[1.04]"
         />
       ) : (
-        <span className="font-display text-xs font-bold text-[#0B3D2E]">AK</span>
+        <span className="font-display text-xs font-bold text-[#DFC36B]">AK</span>
       )}
     </span>
   );

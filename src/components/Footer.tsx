@@ -1,5 +1,6 @@
 import React from 'react';
 import { COMPANY_INFO, REGIONAL_OFFICES } from '../data/companyInfo';
+import { BrandLogo } from './BrandLogo';
 import type { AppRoute } from './Navbar';
 
 interface FooterProps {
@@ -18,12 +19,17 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
       <div className="mx-auto max-w-7xl px-6 sm:px-8 py-16 lg:py-20">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12 lg:gap-14">
           <div className="md:col-span-5 space-y-4">
-            <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-wide text-white">
-              {COMPANY_INFO.brandTitle}
-            </h2>
-            <p className="text-xs uppercase tracking-[0.14em] text-[#DFC36B]">
-              {COMPANY_INFO.officeName}
-            </p>
+            <div className="flex items-center gap-4">
+              <BrandLogo variant="footer" />
+              <div>
+                <h2 className="font-display text-2xl sm:text-[28px] font-semibold tracking-wide text-white leading-tight">
+                  {COMPANY_INFO.brandTitle}
+                </h2>
+                <p className="mt-1 text-xs uppercase tracking-[0.14em] text-[#DFC36B]">
+                  {COMPANY_INFO.officeName}
+                </p>
+              </div>
+            </div>
             <p className="text-sm leading-relaxed text-white/75 max-w-md">
               Air Tickets, Umrah Packages, Hotel Booking, Tour Packages, Travel Insurance, and
               guided Ziyarats across Pakistan and Azad Kashmir with authorized Saudi Airlines &

@@ -60,7 +60,7 @@
 .animate-dealership-bulletin {
   display: flex;
   width: max-content;
-  animation: dealershipBulletin 34s linear infinite;
+  animation: dealershipBulletin 44s linear infinite;
   will-change: transform;
 }
 

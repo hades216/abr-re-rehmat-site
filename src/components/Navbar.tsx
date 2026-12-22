@@ -60,7 +60,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, onNavigate }) => {
         >
           <BrandLogo variant="mark" />
           <span className="xl:hidden">ABR E KARAM</span>
-          <span className="hidden xl:inline">ABR E KARAM INTERNATIONAL TRAVELS</span>
+          <span className="hidden xl:inline">ABR E KARAM AVIATION</span>
         </a>
 
         {/* Zone 2: 5 Clean Single-Line Nav Links */}

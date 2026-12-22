@@ -57,7 +57,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
           <div className="max-w-3xl">
             <IslamicAccent tone="gold" className="mb-5" />
             <h1 className="font-display text-4xl sm:text-6xl font-semibold text-white leading-[1.1] text-balance">
-              About ABR E KARAM INTERNATIONAL TRAVELS
+              About Abr E Karam Aviation Travel and Tours
             </h1>
             <p className="mt-5 text-base sm:text-lg leading-relaxed text-white/85">
               A specialist Pakistani Umrah travel house in Islamabad built on quiet reliability,

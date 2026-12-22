@@ -9,232 +9,143 @@ interface AirlineDealershipSectionProps {
 interface AirlineLogoPartner {
   code: string;
   name: string;
+  wordmark: string;
+  subtitle: string;
   origin: string;
   destination: string;
   flightId: string;
-  renderLogo: () => React.ReactNode;
+  accentColor: string;
+  wordmarkColor: string;
+  wordmarkTracking: string;
+  wordmarkUppercase?: boolean;
+  wordmarkItalic?: boolean;
+  renderBadge: () => React.ReactNode;
 }
 
 const AIRLINE_LOGOS: AirlineLogoPartner[] = [
   {
     code: 'SV',
     name: 'Saudi Airlines (Saudia)',
+    wordmark: 'SAUDIA',
+    subtitle: 'Saudi Airlines',
     origin: 'ISB',
     destination: 'JED',
     flightId: 'sv-isb-jed-direct',
-    renderLogo: () => (
-      <svg
-        viewBox="0 0 210 52"
-        className="h-10 sm:h-11 w-auto"
-        role="img"
-        aria-label="Saudi Airlines (Saudia) logo"
+    accentColor: '#006C35',
+    wordmarkColor: '#005B2C',
+    wordmarkTracking: 'tracking-[0.2em]',
+    wordmarkUppercase: true,
+    renderBadge: () => (
+      <div
+        aria-hidden="true"
+        className="relative flex items-center justify-center w-12 h-12 rounded-full bg-gradient-to-br from-[#007D3E] via-[#005E2E] to-[#003E1F] border border-[#C9A227]/85 shadow-[0_6px_16px_rgba(0,91,44,0.22)] shrink-0"
       >
-        {/* Crossed swords & palm emblem */}
-        <g fill="none" stroke="#006C35" strokeWidth="1.8" strokeLinecap="round">
-          <path d="M22 33 C22 23, 22 15, 22 10" />
-          <path d="M22 14 C17 11, 13 12, 10 15" />
-          <path d="M22 14 C27 11, 31 12, 34 15" />
-          <path d="M22 18 C17 17, 13 19, 11 22" />
-          <path d="M22 18 C27 17, 31 19, 33 22" />
-          <path d="M12 37 L32 25" stroke="#C9A227" strokeWidth="1.9" />
-          <path d="M32 37 L12 25" stroke="#C9A227" strokeWidth="1.9" />
-        </g>
-        <text
-          x="46"
-          y="29"
-          fill="#006C35"
-          fontFamily="Georgia, 'Cormorant Garamond', serif"
-          fontWeight="700"
-          fontSize="20"
-          letterSpacing="3"
-        >
-          SAUDIA
-        </text>
-        <text
-          x="46"
-          y="42"
-          fill="#5B6661"
-          fontFamily="sans-serif"
-          fontWeight="600"
-          fontSize="8.5"
-          letterSpacing="1.6"
-        >
-          SAUDI AIRLINES
-        </text>
-      </svg>
+        <span className="absolute inset-1 rounded-full border border-[#DFC36B]/45" />
+        <span className="font-display text-[17px] font-semibold tracking-[0.06em] text-[#F7ECC8] leading-none">
+          SV
+        </span>
+      </div>
     ),
   },
   {
     code: 'EY',
     name: 'Etihad Airways',
+    wordmark: 'ETIHAD',
+    subtitle: 'Airways',
     origin: 'ISB',
     destination: 'AUH',
     flightId: 'ey-isb-auh-direct',
-    renderLogo: () => (
-      <svg
-        viewBox="0 0 205 52"
-        className="h-10 sm:h-11 w-auto"
-        role="img"
-        aria-label="Etihad Airways logo"
+    accentColor: '#A68324',
+    wordmarkColor: '#1C2220',
+    wordmarkTracking: 'tracking-[0.22em]',
+    wordmarkUppercase: true,
+    renderBadge: () => (
+      <div
+        aria-hidden="true"
+        className="relative flex items-center justify-center w-12 h-12 shrink-0"
       >
-        {/* Faceted golden wing / falcon crest */}
-        <g transform="translate(8, 10)">
-          <polygon points="16,0 32,9 26,28 16,32 6,28 0,9" fill="#C9A227" />
-          <polygon points="16,0 32,9 16,17" fill="#B08918" />
-          <polygon points="16,17 26,28 16,32 6,28" fill="#8D6C10" />
-          <path d="M10 14 L22 14 L16 24 Z" fill="#FFFFFF" opacity="0.9" />
-        </g>
-        <text
-          x="50"
-          y="28"
-          fill="#1C2220"
-          fontFamily="Georgia, 'Cormorant Garamond', serif"
-          fontWeight="700"
-          fontSize="19"
-          letterSpacing="3.4"
-        >
-          ETIHAD
-        </text>
-        <text
-          x="51"
-          y="41"
-          fill="#9A7918"
-          fontFamily="sans-serif"
-          fontWeight="600"
-          fontSize="8.5"
-          letterSpacing="3.2"
-        >
-          AIRWAYS
-        </text>
-      </svg>
+        <div className="w-9 h-9 rotate-45 rounded-[3px] bg-gradient-to-br from-[#E6CD7A] via-[#C19A26] to-[#7D5E10] border border-[#F5E4AE]/70 shadow-[0_6px_16px_rgba(166,131,36,0.28)] flex items-center justify-center">
+          <div className="w-7 h-7 border border-[#1C2220]/30 flex items-center justify-center">
+            <span className="-rotate-45 font-display text-[15px] font-bold tracking-[0.04em] text-[#1C2220] leading-none">
+              EY
+            </span>
+          </div>
+        </div>
+      </div>
     ),
   },
   {
     code: 'PK',
     name: 'Pakistan International Airlines',
+    wordmark: 'PIA',
+    subtitle: 'Pakistan International',
     origin: 'ISB',
     destination: 'JED',
     flightId: 'pk-isb-jed-direct',
-    renderLogo: () => (
-      <svg
-        viewBox="0 0 215 52"
-        className="h-10 sm:h-11 w-auto"
-        role="img"
-        aria-label="Pakistan International Airlines logo"
+    accentColor: '#0B5D3B',
+    wordmarkColor: '#0B5D3B',
+    wordmarkTracking: 'tracking-[0.18em]',
+    wordmarkUppercase: true,
+    renderBadge: () => (
+      <div
+        aria-hidden="true"
+        className="relative flex items-center justify-center w-12 h-12 rounded-md bg-gradient-to-br from-[#0E7449] via-[#0B5D3B] to-[#063B25] border border-[#C9A227]/80 shadow-[0_6px_16px_rgba(11,93,59,0.24)] overflow-hidden shrink-0"
       >
-        {/* Tail fin + gold flag ribbon */}
-        <g transform="translate(8, 9)">
-          <path d="M4 34 L18 4 L30 4 L22 34 Z" fill="#0B5D3B" />
-          <path d="M2 27 C11 23, 21 23, 33 17 L31 21 C20 27, 11 27, 3 31 Z" fill="#C9A227" />
-        </g>
-        <text
-          x="48"
-          y="29"
-          fill="#0B5D3B"
-          fontFamily="Georgia, 'Cormorant Garamond', serif"
-          fontWeight="700"
-          fontSize="21"
-          letterSpacing="3"
-        >
-          PIA
-        </text>
-        <text
-          x="48"
-          y="42"
-          fill="#5B6661"
-          fontFamily="sans-serif"
-          fontWeight="600"
-          fontSize="8"
-          letterSpacing="1.2"
-        >
-          PAKISTAN INTERNATIONAL
-        </text>
-      </svg>
+        <span className="absolute -bottom-3 -right-3 w-8 h-8 rounded-full border-t-2 border-l-2 border-[#DFC36B]/85" />
+        <span className="absolute inset-1 rounded-[3px] border border-white/20" />
+        <span className="relative font-display text-[17px] font-semibold tracking-[0.06em] text-white leading-none">
+          PK
+        </span>
+      </div>
     ),
   },
   {
     code: 'QR',
     name: 'Qatar Airways',
+    wordmark: 'QATAR',
+    subtitle: 'Airways',
     origin: 'ISB',
     destination: 'DOH',
     flightId: 'qr-isb-doh-direct',
-    renderLogo: () => (
-      <svg
-        viewBox="0 0 210 52"
-        className="h-10 sm:h-11 w-auto"
-        role="img"
-        aria-label="Qatar Airways logo"
+    accentColor: '#5C0632',
+    wordmarkColor: '#5C0632',
+    wordmarkTracking: 'tracking-[0.2em]',
+    wordmarkUppercase: true,
+    renderBadge: () => (
+      <div
+        aria-hidden="true"
+        className="relative flex items-center justify-center w-12 h-12 rounded-full bg-gradient-to-br from-[#7B1349] via-[#5C0632] to-[#3B0320] border border-[#DFC36B]/75 shadow-[0_6px_16px_rgba(92,6,50,0.26)] shrink-0"
       >
-        {/* Oryx circular medallion */}
-        <g transform="translate(22, 26)">
-          <circle r="15" fill="#5C0632" />
-          <path
-            d="M-6 7 C-4 -1, 0 -6, 6 -9 M-2 8 C1 1, 5 -3, 9 -5 M-7 7 Q0 4, 5 7"
-            fill="none"
-            stroke="#FFFFFF"
-            strokeWidth="1.9"
-            strokeLinecap="round"
-          />
-        </g>
-        <text
-          x="46"
-          y="28"
-          fill="#5C0632"
-          fontFamily="Georgia, 'Cormorant Garamond', serif"
-          fontWeight="700"
-          fontSize="18"
-          letterSpacing="2.4"
-        >
-          QATAR
-        </text>
-        <text
-          x="46"
-          y="41"
-          fill="#5B6661"
-          fontFamily="sans-serif"
-          fontWeight="600"
-          fontSize="8.5"
-          letterSpacing="2.8"
-        >
-          AIRWAYS
-        </text>
-      </svg>
+        <span className="absolute inset-1 rounded-full border border-white/25" />
+        <span className="font-display text-[17px] font-semibold tracking-[0.05em] text-white leading-none">
+          QR
+        </span>
+      </div>
     ),
   },
   {
     code: 'EK',
     name: 'Emirates',
+    wordmark: 'Emirates',
+    subtitle: 'Fly Better',
     origin: 'ISB',
     destination: 'DXB',
     flightId: 'ek-isb-dxb-direct',
-    renderLogo: () => (
-      <svg
-        viewBox="0 0 185 52"
-        className="h-10 sm:h-11 w-auto"
-        role="img"
-        aria-label="Emirates logo"
+    accentColor: '#C8102E',
+    wordmarkColor: '#B80E29',
+    wordmarkTracking: 'tracking-[0.04em]',
+    wordmarkUppercase: false,
+    wordmarkItalic: true,
+    renderBadge: () => (
+      <div
+        aria-hidden="true"
+        className="relative flex items-center justify-center w-12 h-12 rounded-sm bg-gradient-to-br from-[#DC1B38] via-[#C8102E] to-[#8F0A20] border border-[#DFC36B]/65 shadow-[0_6px_16px_rgba(200,16,46,0.26)] shrink-0"
       >
-        {/* Red calligraphy crest */}
-        <rect x="8" y="9" width="32" height="34" rx="2" fill="#D71921" />
-        <path
-          d="M14 29 C19 20, 29 19, 34 24 M15 33 C21 29, 27 31, 33 29 M22 15 L22 25"
-          fill="none"
-          stroke="#FFFFFF"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-        <text
-          x="49"
-          y="33"
-          fill="#D71921"
-          fontFamily="Georgia, 'Cormorant Garamond', serif"
-          fontWeight="700"
-          fontSize="22"
-          letterSpacing="1"
-        >
-          Emirates
-        </text>
-      </svg>
+        <span className="absolute inset-1 border border-white/30" />
+        <span className="font-display text-[17px] font-semibold tracking-[0.06em] text-white leading-none">
+          EK
+        </span>
+      </div>
     ),
   },
 ];
@@ -263,7 +174,7 @@ export const AirlineDealershipSection: React.FC<AirlineDealershipSectionProps> =
     <section
       id="airlines-dealership"
       aria-labelledby="airlines-dealership-heading"
-      className="py-14 sm:py-16 bg-white border-t border-b border-[#0B3D2E]/12"
+      className="py-14 sm:py-18 bg-white border-t border-b border-[#0B3D2E]/12"
     >
       {/* Headline ON TOP of the running airline logos bulletin */}
       <div className="mx-auto max-w-7xl px-6 sm:px-8 text-center">
@@ -281,19 +192,29 @@ export const AirlineDealershipSection: React.FC<AirlineDealershipSectionProps> =
         </Reveal>
       </div>
 
-      {/* Running Airline Logos-Only Bulletin (No Green Background) */}
+      {/* Running Airline Partners Marquee */}
       <div
         role="region"
         aria-label="Authorized Airlines Dealership Logos Bulletin"
-        className="mt-9 border-t border-b border-[#0B3D2E]/10 bg-white overflow-hidden"
+        className="mt-10 border-t border-b border-[#0B3D2E]/10 bg-gradient-to-b from-[#FCFBF8] via-white to-[#FCFBF8] overflow-hidden"
       >
-        <div className="group relative py-6">
-          <div className="animate-dealership-bulletin items-center">
+        <div className="group relative py-8 sm:py-9">
+          {/* Soft editorial edge fade masks */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 z-10 w-12 sm:w-28 bg-gradient-to-r from-[#FCFBF8] via-[#FCFBF8]/80 to-transparent"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 z-10 w-12 sm:w-28 bg-gradient-to-l from-[#FCFBF8] via-[#FCFBF8]/80 to-transparent"
+          />
+
+          <div className="animate-dealership-bulletin items-stretch">
             {[0, 1].map((dupIndex) => (
               <div
                 key={dupIndex}
                 aria-hidden={dupIndex === 1 ? true : undefined}
-                className="flex items-center gap-12 sm:gap-16 pr-12 sm:pr-16 shrink-0"
+                className="flex items-stretch gap-5 sm:gap-6 pr-5 sm:pr-6 shrink-0"
               >
                 {AIRLINE_LOGOS.map((carrier) => (
                   <button
@@ -303,9 +224,38 @@ export const AirlineDealershipSection: React.FC<AirlineDealershipSectionProps> =
                     onClick={() => handleSelectCarrier(carrier)}
                     aria-label={`View flights and book ${carrier.name}`}
                     title={`Click to view ${carrier.name} fares`}
-                    className="inline-flex items-center justify-center px-3 py-1.5 opacity-90 hover:opacity-100 hover:scale-[1.04] transition-[opacity,transform] duration-200 cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0B3D2E]"
+                    className="group/card relative flex flex-col justify-between min-w-[238px] sm:min-w-[264px] px-6 py-4 rounded-sm bg-white border border-[#0B3D2E]/12 hover:border-[#C9A227]/75 shadow-[0_2px_12px_rgba(11,61,46,0.03)] hover:shadow-[0_14px_30px_rgba(11,61,46,0.09)] hover:-translate-y-0.5 transition-[border-color,box-shadow,transform] duration-300 text-left cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0B3D2E]"
                   >
-                    {carrier.renderLogo()}
+                    <span
+                      aria-hidden="true"
+                      style={{ backgroundColor: carrier.accentColor }}
+                      className="absolute inset-x-0 top-0 h-[2px] opacity-80 group-hover/card:opacity-100 transition-opacity"
+                    />
+
+                    <div className="flex items-center gap-4">
+                      {carrier.renderBadge()}
+
+                      <div className="min-w-0">
+                        <p
+                          style={{ color: carrier.wordmarkColor }}
+                          className={`font-display text-[26px] leading-none font-bold ${carrier.wordmarkTracking} ${
+                            carrier.wordmarkUppercase ? 'uppercase' : ''
+                          } ${carrier.wordmarkItalic ? 'italic' : ''}`}
+                        >
+                          {carrier.wordmark}
+                        </p>
+                        <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#5B6661] whitespace-nowrap">
+                          {carrier.subtitle}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="mt-3.5 pt-2.5 border-t border-[#0B3D2E]/8 flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.16em] text-[#5B6661]/85 tabular-nums">
+                      <span>IATA · {carrier.code}</span>
+                      <span className="text-[#0B3D2E]/85">
+                        {carrier.origin} → {carrier.destination}
+                      </span>
+                    </div>
                   </button>
                 ))}
               </div>

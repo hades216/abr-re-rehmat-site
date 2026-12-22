@@ -22,7 +22,7 @@ export interface TravelServiceItem {
 }
 
 export const COMPANY_INFO = {
-  brandTitle: 'ABR E KARAM INTERNATIONAL TRAVELS',
+  brandTitle: 'ABR E KARAM AVIATION',
   officeName: 'Abr E Karam Aviation Travel and Tours',
   phones: ['+92 308 0002945', '+92 309 7862945'] as const,
   emails: ['abrekaramaviation@gmail.com', 'info.abrekaramtravels@gmail.com'] as const,
