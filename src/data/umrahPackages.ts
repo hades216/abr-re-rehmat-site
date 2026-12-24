@@ -1,4 +1,4 @@
-export type OccupancyType = 'quad' | 'triple' | 'double';
+export type OccupancyType = 'sharing' | 'quad' | 'triple' | 'double';
 
 export interface PackageItineraryStep {
   phase: string;
@@ -32,6 +32,7 @@ export interface UmrahPackage {
 }
 
 export const OCCUPANCY_LABELS: Record<OccupancyType, { label: string; detail: string }> = {
+  sharing: { label: 'Sharing', detail: 'Shared pilgrim room' },
   quad: { label: 'Quad Sharing', detail: 'Four pilgrims per room' },
   triple: { label: 'Triple Sharing', detail: 'Three pilgrims per room' },
   double: { label: 'Double Sharing', detail: 'Two pilgrims per room' },
@@ -59,6 +60,7 @@ export const UMRAH_PACKAGES: UmrahPackage[] = [
     summary:
       'An unhurried three-week spiritual journey with extended stays in Makkah al-Mukarramah and Madinah al-Munawwarah, direct Saudi Airways flights from Islamabad to Jeddah, and coordinated ground care throughout.',
     ratesPkr: {
+      sharing: 320000,
       quad: 345000,
       triple: 385000,
       double: 445000,
@@ -131,6 +133,7 @@ export const UMRAH_PACKAGES: UmrahPackage[] = [
     summary:
       'Designed for professionals and families seeking a focused two-week pilgrimage with direct Saudi Airways Islamabad–Jeddah flights, close-proximity hotels, and structured Ziyarat coordination.',
     ratesPkr: {
+      sharing: 275000,
       quad: 295000,
       triple: 330000,
       double: 385000,

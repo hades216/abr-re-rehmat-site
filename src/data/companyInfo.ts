@@ -39,6 +39,8 @@ export const COMPANY_INFO = {
   instagramHandle: '@abrekaramaviation',
   facebookUrl: 'https://www.facebook.com/AbrEKaramAviation',
   facebookHandle: 'AbrEKaramAviation',
+  tiktokUrl: 'https://www.tiktok.com/@abrekaramaviation',
+  tiktokHandle: '@abrekaramaviation',
 };
 
 export const REGIONAL_OFFICES: BranchOffice[] = [
@@ -46,10 +48,12 @@ export const REGIONAL_OFFICES: BranchOffice[] = [
   { city: 'Kot Momin', region: 'Punjab', role: 'Sargodha District Branch' },
   { city: 'Lalamusa', region: 'Punjab', role: 'Gujrat Highway Branch' },
   { city: 'Jalalpur Jattan', region: 'Punjab', role: 'Passenger & Visa Support' },
+  { city: 'Jalalpur Sharif', region: 'Punjab', role: 'Regional Travel & Umrah Desk' },
   { city: 'Dina Jhelum', region: 'Punjab', role: 'Jhelum Division Desk' },
   { city: 'Chakswari AJK', region: 'Azad Kashmir', role: 'AJK Pilgrimage & Ticketing' },
   { city: 'Dadyal AJK', region: 'Azad Kashmir', role: 'Mirpur District Branch' },
   { city: 'Mirpur AJK', region: 'Azad Kashmir', role: 'UK & Gulf Ticketing Desk' },
+  { city: 'Charhoi AJK', region: 'Azad Kashmir', role: 'AJK Ticketing & Pilgrimage' },
 ];
 
 export const TRAVEL_SERVICES: TravelServiceItem[] = [
@@ -73,7 +77,7 @@ export const TRAVEL_SERVICES: TravelServiceItem[] = [
     description:
       'Structured Umrah departures from Islamabad to Jeddah aboard Saudi Airways with e-visa processing and sanctuary-adjacent hotels.',
     highlights: [
-      'Quad, Triple & Double room sharing',
+      'Sharing, Quad, Triple & Double options',
       'Walking-distance Makkah & Madinah hotels',
       'Coordinated ground transfers & care',
     ],
@@ -108,13 +112,13 @@ export const TRAVEL_SERVICES: TravelServiceItem[] = [
   {
     id: 'travel-insurance',
     title: 'Travel Insurance',
-    subtitle: 'Schengen, GCC & Worldwide Cover',
+    subtitle: 'Schengen, Worldwide & Domestic Cover',
     description:
-      'Embassy-approved medical, baggage, and emergency travel insurance policies for Schengen visas, Umrah pilgrims, and global travel.',
+      'Comprehensive travel insurance plans covering Schengen Countries, Rest Of World, Worldwide, Coverage Plans, PAK CARE, and Domestic Travel.',
     highlights: [
-      'Instant policy certificate issuance',
-      'COVID-19 & emergency medical coverage',
-      'Individual, family & senior citizen plans',
+      'Schengen Countries & Rest Of World cover',
+      'Worldwide & Coverage Plans',
+      'PAK CARE & Domestic Travel protection',
     ],
     actionLabel: 'Get Insurance Quote',
   },

@@ -63,7 +63,7 @@ export interface PackageEstimate {
   formattedTotal: string;
 }
 
-const VALID_OCCUPANCIES: OccupancyType[] = ['quad', 'triple', 'double'];
+const VALID_OCCUPANCIES: OccupancyType[] = ['sharing', 'quad', 'triple', 'double'];
 
 export function formatPkr(amount: number): string {
   return `PKR ${Math.round(amount).toLocaleString('en-PK')}`;
@@ -140,7 +140,7 @@ export function validateInquiry(input: Partial<InquiryInput>): ValidationResult 
     : 'quad';
 
   if (isUmrah && !VALID_OCCUPANCIES.includes(input.occupancy as OccupancyType)) {
-    errors.occupancy = 'Please choose Quad, Triple, or Double room sharing.';
+    errors.occupancy = 'Please choose Sharing, Quad, Triple, or Double room sharing.';
   }
 
   const travelersCount = Number(input.travelersCount);

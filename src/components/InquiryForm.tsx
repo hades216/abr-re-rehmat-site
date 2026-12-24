@@ -36,9 +36,9 @@ interface SubmittedConfirmation {
 const DEPARTURE_WINDOWS = [
   'December 2026',
   'January 2027',
-  'February 2027 (Sha’ban)',
-  'March 2027 (Ramadan)',
-  'April 2027 (Shawwal)',
+  'February 2027',
+  'March 2027',
+  'April 2027',
   'Flexible / Need Advice',
 ];
 
@@ -50,10 +50,35 @@ const SERVICE_OPTIONS_MAP: Record<Exclude<ServiceCategoryId, 'umrah-packages'>, 
     'Umrah Group Return Ticket Inquiry (Adult, Child & Infant)',
   ],
   'hotel-booking': [
-    'Makkah al-Mukarramah — Haram-Adjacent Hotels',
-    'Madinah al-Munawwarah — Central Markaziyah Hotels',
-    'Makkah & Madinah Combined Stay Voucher',
-    'Dubai / Abu Dhabi / Riyadh / International Hotel Booking',
+    'Saudi Arabia',
+    'United Arab Emirates',
+    'Qatar',
+    'Turkey',
+    'Malaysia',
+    'Thailand',
+    'Indonesia',
+    'United Kingdom',
+    'United States',
+    'Canada',
+    'Egypt',
+    'Jordan',
+    'Iraq',
+    'Oman',
+    'Bahrain',
+    'Kuwait',
+    'Azerbaijan',
+    'Maldives',
+    'Singapore',
+    'China',
+    'Japan',
+    'Australia',
+    'France',
+    'Germany',
+    'Italy',
+    'Spain',
+    'Switzerland',
+    'Netherlands',
+    'Pakistan',
   ],
   'tour-packages': [
     'Dubai & UAE Family Holiday Package',
@@ -62,10 +87,12 @@ const SERVICE_OPTIONS_MAP: Record<Exclude<ServiceCategoryId, 'umrah-packages'>, 
     'Northern Pakistan Executive Family Tour',
   ],
   'travel-insurance': [
-    'Schengen / Europe Embassy-Approved Travel Insurance',
-    'Saudi Umrah & GCC Medical Travel Cover',
-    'Worldwide Family & Senior Citizen Travel Insurance',
-    'Annual Multi-Trip Business Coverage',
+    'Schengen Countries',
+    'Rest Of World',
+    'Worldwide',
+    'Coverage Plans',
+    'PAK CARE',
+    'Domestic Travel',
   ],
   ziyarats: [
     'Makkah & Madinah Guided Ziyarats (Private Coach)',
@@ -371,6 +398,7 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
                 onChange={(e) => setFormData({ ...formData, occupancy: e.target.value })}
                 className="w-full px-3.5 py-3 text-sm bg-[#F9F7F2] border border-[#0B3D2E]/20 rounded-sm text-[#1C2220] focus:outline-none focus:border-[#0B3D2E]"
               >
+                <option value="sharing">Sharing</option>
                 <option value="quad">Quad Sharing</option>
                 <option value="triple">Triple Sharing</option>
                 <option value="double">Double Sharing</option>

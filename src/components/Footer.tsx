@@ -3,6 +3,7 @@ import { Facebook, Instagram } from 'lucide-react';
 import { COMPANY_INFO, REGIONAL_OFFICES } from '../data/companyInfo';
 import { BrandLogo } from './BrandLogo';
 import type { AppRoute } from './Navbar';
+import { TikTokIcon } from './TikTokIcon';
 
 interface FooterProps {
   onNavigate: (route: AppRoute) => void;
@@ -145,6 +146,16 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 >
                   <Facebook className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>{COMPANY_INFO.facebookHandle}</span>
+                </a>
+                <a
+                  href={COMPANY_INFO.tiktokUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Follow Abr E Karam Aviation on TikTok"
+                  className="inline-flex items-center gap-2 text-[#DFC36B] hover:text-white transition-colors"
+                >
+                  <TikTokIcon className="w-4 h-4 shrink-0" />
+                  <span>{COMPANY_INFO.tiktokHandle}</span>
                 </a>
               </div>
             </div>

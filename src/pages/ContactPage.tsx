@@ -1,8 +1,9 @@
 import React, { useEffect } from 'react';
-import { Building2, Clock, Facebook, Instagram, Mail, MapPin, Phone } from 'lucide-react';
+import { Building2, Clock, Facebook, Instagram, Mail, MapPin, Phone, Share2 } from 'lucide-react';
 import { IslamicAccent } from '../components/IslamicAccent';
 import { InquiryForm } from '../components/InquiryForm';
 import { Reveal } from '../components/Reveal';
+import { TikTokIcon } from '../components/TikTokIcon';
 import { COMPANY_INFO, REGIONAL_OFFICES, type ServiceCategoryId } from '../data/companyInfo';
 import type { OccupancyType, UmrahPackage } from '../data/umrahPackages';
 
@@ -136,7 +137,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                 </div>
 
                 <div className="p-6 flex items-start gap-4">
-                  <Instagram className="w-5 h-5 text-[#C9A227] shrink-0 mt-0.5" aria-hidden="true" />
+                  <Share2 className="w-5 h-5 text-[#C9A227] shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
                     <h3 className="text-xs font-semibold uppercase tracking-wider text-[#0B3D2E]">
                       Social Media
@@ -148,6 +149,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 font-medium text-[#0B3D2E] hover:text-[#C9A227] transition-colors"
                       >
+                        <Instagram className="w-4 h-4 text-[#C9A227] shrink-0" aria-hidden="true" />
                         <span>Instagram ({COMPANY_INFO.instagramHandle})</span>
                       </a>
                       <a
@@ -158,6 +160,15 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                       >
                         <Facebook className="w-4 h-4 text-[#C9A227] shrink-0" aria-hidden="true" />
                         <span>Facebook ({COMPANY_INFO.facebookHandle})</span>
+                      </a>
+                      <a
+                        href={COMPANY_INFO.tiktokUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 font-medium text-[#0B3D2E] hover:text-[#C9A227] transition-colors"
+                      >
+                        <TikTokIcon className="w-4 h-4 text-[#C9A227] shrink-0" />
+                        <span>TikTok ({COMPANY_INFO.tiktokHandle})</span>
                       </a>
                     </div>
                   </div>
@@ -193,7 +204,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
               </div>
             </div>
 
-            <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
               {REGIONAL_OFFICES.map((office) => (
                 <div
                   key={office.city}

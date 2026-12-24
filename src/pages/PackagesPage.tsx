@@ -303,7 +303,7 @@ export const PackagesPage: React.FC<PackagesPageProps> = ({
                     Room Sharing Tier
                   </span>
                   <div className="space-y-2">
-                    {(['quad', 'triple', 'double'] as OccupancyType[]).map((tier) => {
+                    {(['sharing', 'quad', 'triple', 'double'] as OccupancyType[]).map((tier) => {
                       const active = occupancy === tier;
                       return (
                         <button

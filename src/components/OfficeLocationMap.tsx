@@ -10,6 +10,7 @@ import {
 import { Building2, Clock, ExternalLink, Facebook, Instagram, Mail, MapPin, Phone } from 'lucide-react';
 import { COMPANY_INFO, REGIONAL_OFFICES } from '../data/companyInfo';
 import { GoldLineReveal, Reveal } from './Reveal';
+import { TikTokIcon } from './TikTokIcon';
 
 const IslamabadOfficeMapCanvas: React.FC = () => {
   const [infoOpen, setInfoOpen] = useState(true);
@@ -185,14 +186,14 @@ export const OfficeLocationMap: React.FC = () => {
                 <span>Open in Google Maps</span>
                 <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               </a>
-              <div className="flex items-center gap-2.5 w-full sm:w-auto">
+              <div className="flex flex-wrap items-center gap-2.5 w-full">
                 <a
                   href={COMPANY_INFO.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Follow Abr E Karam Aviation on Instagram"
                   title={`Instagram: ${COMPANY_INFO.instagramHandle}`}
-                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-3.5 py-3 text-xs font-semibold uppercase tracking-[0.1em] text-[#0B3D2E] border border-[#0B3D2E]/25 hover:border-[#C9A227] hover:bg-[#F9F7F2] rounded-sm transition-colors whitespace-nowrap"
+                  className="flex-1 min-w-[115px] inline-flex items-center justify-center gap-2 px-3 py-2.5 text-xs font-semibold uppercase tracking-[0.08em] text-[#0B3D2E] border border-[#0B3D2E]/25 hover:border-[#C9A227] hover:bg-[#F9F7F2] rounded-sm transition-colors whitespace-nowrap"
                 >
                   <Instagram className="w-4 h-4 text-[#C9A227] shrink-0" aria-hidden="true" />
                   <span>Instagram</span>
@@ -203,10 +204,21 @@ export const OfficeLocationMap: React.FC = () => {
                   rel="noopener noreferrer"
                   aria-label="Follow Abr E Karam Aviation on Facebook"
                   title={`Facebook: ${COMPANY_INFO.facebookHandle}`}
-                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-3.5 py-3 text-xs font-semibold uppercase tracking-[0.1em] text-[#0B3D2E] border border-[#0B3D2E]/25 hover:border-[#C9A227] hover:bg-[#F9F7F2] rounded-sm transition-colors whitespace-nowrap"
+                  className="flex-1 min-w-[115px] inline-flex items-center justify-center gap-2 px-3 py-2.5 text-xs font-semibold uppercase tracking-[0.08em] text-[#0B3D2E] border border-[#0B3D2E]/25 hover:border-[#C9A227] hover:bg-[#F9F7F2] rounded-sm transition-colors whitespace-nowrap"
                 >
                   <Facebook className="w-4 h-4 text-[#C9A227] shrink-0" aria-hidden="true" />
                   <span>Facebook</span>
+                </a>
+                <a
+                  href={COMPANY_INFO.tiktokUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Follow Abr E Karam Aviation on TikTok"
+                  title={`TikTok: ${COMPANY_INFO.tiktokHandle}`}
+                  className="flex-1 min-w-[115px] inline-flex items-center justify-center gap-2 px-3 py-2.5 text-xs font-semibold uppercase tracking-[0.08em] text-[#0B3D2E] border border-[#0B3D2E]/25 hover:border-[#C9A227] hover:bg-[#F9F7F2] rounded-sm transition-colors whitespace-nowrap"
+                >
+                  <TikTokIcon className="w-4 h-4 text-[#C9A227] shrink-0" />
+                  <span>TikTok</span>
                 </a>
               </div>
             </div>
@@ -264,11 +276,11 @@ export const OfficeLocationMap: React.FC = () => {
               </h3>
             </div>
             <p className="text-xs text-[#1C2220]/65">
-              Head Office Islamabad + 8 Authorized Regional Desks
+              Head Office Islamabad + {REGIONAL_OFFICES.length} Authorized Regional Desks
             </p>
           </div>
 
-          <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
+          <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
             {REGIONAL_OFFICES.map((office) => (
               <div
                 key={office.city}

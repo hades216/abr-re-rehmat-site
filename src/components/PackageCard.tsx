@@ -85,9 +85,9 @@ export const PackageCard: React.FC<PackageCardProps> = ({
           <div
             role="group"
             aria-label={`Select room sharing for ${pkg.shortTitle}`}
-            className="grid grid-cols-3 gap-1.5 p-1 bg-[#F5F1E8] rounded-sm"
+            className="grid grid-cols-4 gap-1 p-1 bg-[#F5F1E8] rounded-sm"
           >
-            {(['quad', 'triple', 'double'] as OccupancyType[]).map((tier) => {
+            {(['sharing', 'quad', 'triple', 'double'] as OccupancyType[]).map((tier) => {
               const active = selectedOccupancy === tier;
               return (
                 <button

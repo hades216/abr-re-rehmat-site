@@ -10,6 +10,7 @@ import { IslamicAccent } from '../components/IslamicAccent';
 import { GoldLineReveal, Reveal } from '../components/Reveal';
 import { PackageCard } from '../components/PackageCard';
 import { ServicesShowcase } from '../components/ServicesShowcase';
+import { TikTokIcon } from '../components/TikTokIcon';
 import { COMPANY_INFO, type ServiceCategoryId } from '../data/companyInfo';
 import { UMRAH_PACKAGES, type OccupancyType, type UmrahPackage } from '../data/umrahPackages';
 import type { TicketSearchCriteria } from '../utils/ticketingLogic';
@@ -286,6 +287,16 @@ export const HomePage: React.FC<HomePageProps> = ({
                 className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-[#DFC36B]/45 bg-[#06241B]/55 backdrop-blur-sm text-[#DFC36B] hover:bg-[#DFC36B] hover:text-[#0B3D2E] hover:border-[#DFC36B] hover:-translate-y-0.5 transition-[background-color,color,border-color,transform] duration-200 shadow-[0_6px_18px_rgba(0,0,0,0.28)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 <Facebook className="w-[18px] h-[18px]" aria-hidden="true" />
+              </a>
+              <a
+                href={COMPANY_INFO.tiktokUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Follow Abr E Karam Aviation on TikTok"
+                title={`TikTok: ${COMPANY_INFO.tiktokHandle}`}
+                className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-[#DFC36B]/45 bg-[#06241B]/55 backdrop-blur-sm text-[#DFC36B] hover:bg-[#DFC36B] hover:text-[#0B3D2E] hover:border-[#DFC36B] hover:-translate-y-0.5 transition-[background-color,color,border-color,transform] duration-200 shadow-[0_6px_18px_rgba(0,0,0,0.28)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                <TikTokIcon className="w-[18px] h-[18px]" />
               </a>
             </div>
             <span
