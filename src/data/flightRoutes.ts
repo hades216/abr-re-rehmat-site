@@ -252,3 +252,13 @@ export const SCHEDULED_FLIGHTS: FlightRouteOption[] = [
 export function getAirportByCode(code: string): AirportOption | undefined {
   return AIRPORTS.find((airport) => airport.code === code);
 }
+
+export function formatAirportWithName(code: string): string {
+  const airport = getAirportByCode(code);
+  if (!airport) return code;
+  const includesCity = airport.name.toLowerCase().includes(airport.city.toLowerCase());
+  return includesCity
+    ? `${airport.name} (${airport.code})`
+    : `${airport.name}, ${airport.city} (${airport.code})`;
+}
+

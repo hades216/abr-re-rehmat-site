@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { IslamicAccent } from '../components/IslamicAccent';
 import { GoldLineReveal, Reveal } from '../components/Reveal';
-import { AIRPORTS, getAirportByCode } from '../data/flightRoutes';
+import { AIRPORTS, formatAirportWithName, getAirportByCode } from '../data/flightRoutes';
 import {
   DEFAULT_MULTI_CITY_LEGS,
   findMatchingFlights,
@@ -254,10 +254,13 @@ export const TicketsPage: React.FC<TicketsPageProps> = ({
       const s = validation.sanitized;
       const routeLabel =
         s.tripType === 'multi-city' && s.multiCityLegs
-          ? s.multiCityLegs.map((l) => `${l.origin}→${l.destination}`).join(' · ')
-          : `${originAirport?.city ?? origin} (${origin}) → ${
-              destinationAirport?.city ?? destination
-            } (${destination})`;
+          ? s.multiCityLegs
+              .map(
+                (l) =>
+                  `${formatAirportWithName(l.origin)} → ${formatAirportWithName(l.destination)}`
+              )
+              .join(' · ')
+          : `${formatAirportWithName(origin)} → ${formatAirportWithName(destination)}`;
 
       setConfirmation({
         referenceCode: payload.referenceCode,
@@ -868,10 +871,25 @@ export const TicketsPage: React.FC<TicketsPageProps> = ({
                       {confirmation.airline} · {confirmation.flightNumber}
                     </dd>
                   </div>
-                  <div className="flex justify-between gap-4">
-                    <dt className="text-[#1C2220]/60">Sector</dt>
-                    <dd className="font-medium text-[#1C2220] text-right">
-                      {confirmation.routeLabel}
+                  <div className="flex flex-col sm:flex-row sm:justify-between gap-1.5 sm:gap-4">
+                    <dt className="text-[#1C2220]/60 shrink-0">Sector & Airports</dt>
+                    <dd className="font-medium text-[#1C2220] sm:text-right leading-snug space-y-1">
+                      {confirmation.routeLabel.includes(' · ') ? (
+                        confirmation.routeLabel.split(' · ').map((leg) => (
+                          <span key={leg} className="block">
+                            {leg}
+                          </span>
+                        ))
+                      ) : (
+                        <>
+                          <span className="block">
+                            {confirmation.routeLabel.split(' → ')[0]}
+                          </span>
+                          <span className="block text-[#0B3D2E]">
+                            → {confirmation.routeLabel.split(' → ')[1]}
+                          </span>
+                        </>
+                      )}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-4">
@@ -937,10 +955,15 @@ export const TicketsPage: React.FC<TicketsPageProps> = ({
                       <span className="uppercase">{cabinClass}</span>
                     </div>
                     <div className="flex flex-wrap justify-between gap-2 text-[#1C2220]/75 tabular-nums">
-                      <span>
+                      <span className="leading-snug">
                         {tripType === 'multi-city'
-                          ? multiCityLegs.map((l) => `${l.origin}→${l.destination}`).join(' · ')
-                          : `${selectedFlight?.origin} → ${selectedFlight?.destination} · ${
+                          ? multiCityLegs
+                              .map(
+                                (l) =>
+                                  `${formatAirportWithName(l.origin)} → ${formatAirportWithName(l.destination)}`
+                              )
+                              .join(' · ')
+                          : `${formatAirportWithName(selectedFlight?.origin ?? origin)} → ${formatAirportWithName(selectedFlight?.destination ?? destination)} · ${
                               tripType === 'return' ? 'Return' : 'One-Way'
                             }`}
                       </span>

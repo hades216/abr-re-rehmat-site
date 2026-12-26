@@ -5,6 +5,13 @@ import dotenv from 'dotenv';
 import express, { type Request, type Response } from 'express';
 import { SCHEDULED_FLIGHTS } from './src/data/flightRoutes.ts';
 import { UMRAH_PACKAGES } from './src/data/umrahPackages.ts';
+import {
+  buildInquiryEmail,
+  buildTicketEmail,
+  sendBookingNotificationEmail,
+  type StoredInquiryRecord,
+  type StoredTicketRecord,
+} from './src/utils/emailNotifier.ts';
 import { generateReferenceCode, validateInquiry } from './src/utils/inquiryLogic.ts';
 import {
   generateTicketReferenceCode,
@@ -19,56 +26,8 @@ const DATA_DIR = path.join(__dirname, 'data');
 const INQUIRIES_FILE = path.join(DATA_DIR, 'inquiries.json');
 const TICKETS_FILE = path.join(DATA_DIR, 'ticket_bookings.json');
 
-interface StoredInquiry {
-  referenceCode: string;
-  createdAt: string;
-  serviceType: string;
-  serviceLabel: string;
-  serviceOption: string;
-  fullName: string;
-  email: string;
-  phone: string;
-  packageId: string;
-  packageTitle: string;
-  occupancy: string;
-  travelersCount: number;
-  departureMonth: string;
-  passportReady: boolean;
-  notes: string;
-  estimatedTotalPkr: number;
-}
-
-interface StoredTicketBooking {
-  referenceCode: string;
-  createdAt: string;
-  passengerName: string;
-  passportNumber: string;
-  email: string;
-  phone: string;
-  origin: string;
-  destination: string;
-  tripType: string;
-  departureDate: string;
-  returnDate: string;
-  adults: number;
-  children: number;
-  infants: number;
-  cabinClass: string;
-  flightId: string;
-  airline: string;
-  flightNumber: string;
-  multiCityLegs?: Array<{
-    id: string;
-    origin: string;
-    destination: string;
-    departureDate: string;
-    flightId: string;
-    airline: string;
-    flightNumber: string;
-  }>;
-  notes: string;
-  totalFarePkr: number;
-}
+type StoredInquiry = StoredInquiryRecord;
+type StoredTicketBooking = StoredTicketRecord;
 
 async function appendJsonRecord<T>(filePath: string, record: T): Promise<void> {
   await fs.mkdir(DATA_DIR, { recursive: true });
@@ -124,10 +83,13 @@ async function startServer() {
       };
 
       await appendJsonRecord(INQUIRIES_FILE, record);
+      const emailResult = await sendBookingNotificationEmail(buildInquiryEmail(record));
 
       res.status(201).json({
         referenceCode,
         status: 'received',
+        emailSent: emailResult.sent,
+        notificationEmail: emailResult.recipient,
         inquiry: record,
       });
     } catch (error) {
@@ -157,10 +119,13 @@ async function startServer() {
       };
 
       await appendJsonRecord(TICKETS_FILE, record);
+      const emailResult = await sendBookingNotificationEmail(buildTicketEmail(record));
 
       res.status(201).json({
         referenceCode,
         status: 'received',
+        emailSent: emailResult.sent,
+        notificationEmail: emailResult.recipient,
         booking: record,
       });
     } catch (error) {

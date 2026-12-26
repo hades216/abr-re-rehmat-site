@@ -13,6 +13,8 @@ import {
   validateInquiry,
   type InquiryInput,
 } from '../utils/inquiryLogic';
+import { AIRPORTS, formatAirportWithName } from '../data/flightRoutes';
+import { formatTravelersSummary } from '../utils/ticketingLogic';
 
 interface InquiryFormProps {
   initialServiceType?: ServiceCategoryId;
@@ -31,6 +33,12 @@ interface SubmittedConfirmation {
   departureMonth: string;
   fullName: string;
   email: string;
+  duration?: string;
+  departureCity?: string;
+  arrivalCity?: string;
+  travelersSummary?: string;
+  departureDate?: string;
+  returnDate?: string;
 }
 
 const DEPARTURE_WINDOWS = [
@@ -41,6 +49,52 @@ const DEPARTURE_WINDOWS = [
   'April 2027',
   'Flexible / Need Advice',
 ];
+
+const UMRAH_DURATIONS = [
+  '7 Days',
+  '10 Days',
+  '14 Days',
+  '15 Days',
+  '21 Days',
+  '28 Days',
+  'Flexible / Custom',
+];
+
+const PAKISTAN_CITIES = [
+  'Islamabad',
+  'Lahore',
+  'Karachi',
+  'Peshawar',
+  'Multan',
+  'Faisalabad',
+  'Sialkot',
+  'Quetta',
+];
+
+const SAUDI_CITIES = [
+  'Jeddah',
+  'Madinah',
+  'Makkah (via Jeddah)',
+  'Riyadh',
+  'Dammam',
+  'Taif',
+];
+
+function getTodayIso(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function getOneYearAheadIso(): string {
+  const d = new Date();
+  d.setFullYear(d.getFullYear() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
+function addDaysIso(days: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return d.toISOString().slice(0, 10);
+}
 
 const SERVICE_OPTIONS_MAP: Record<Exclude<ServiceCategoryId, 'umrah-packages'>, string[]> = {
   'air-ticket': [
@@ -113,6 +167,9 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
       ? ''
       : SERVICE_OPTIONS_MAP[service][0];
 
+  const todayIso = getTodayIso();
+  const maxDateIso = getOneYearAheadIso();
+
   const [formData, setFormData] = useState<InquiryInput>({
     serviceType: initialServiceType,
     serviceOption: getDefaultServiceOption(initialServiceType),
@@ -125,6 +182,14 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
     departureMonth: DEPARTURE_WINDOWS[1],
     passportReady: true,
     notes: '',
+    duration: initialPackageId === 'umrah-15-days' ? '15 Days' : '21 Days',
+    departureCity: initialServiceType === 'air-ticket' ? 'ISB' : 'Islamabad',
+    arrivalCity: initialServiceType === 'air-ticket' ? 'JED' : 'Jeddah',
+    adults: initialTravelersCount || 1,
+    children: 0,
+    infants: 0,
+    departureDate: addDaysIso(14),
+    returnDate: addDaysIso(28),
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -143,12 +208,16 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
       packageId: initialPackageId,
       occupancy: initialOccupancy,
       travelersCount: initialTravelersCount,
+      duration: initialPackageId === 'umrah-15-days' ? '15 Days' : '21 Days',
+      departureCity: initialServiceType === 'air-ticket' ? 'ISB' : 'Islamabad',
+      arrivalCity: initialServiceType === 'air-ticket' ? 'JED' : 'Jeddah',
     }));
     setConfirmation(null);
   }, [initialServiceType, initialPackageId, initialOccupancy, initialTravelersCount]);
 
   const activeService = (formData.serviceType as ServiceCategoryId) || 'umrah-packages';
   const isUmrah = activeService === 'umrah-packages';
+  const isAirTicket = activeService === 'air-ticket';
 
   const handleSelectService = (nextService: ServiceCategoryId) => {
     setErrors({});
@@ -158,6 +227,13 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
       serviceType: nextService,
       serviceOption:
         nextService === 'umrah-packages' ? '' : SERVICE_OPTIONS_MAP[nextService][0],
+      departureCity: nextService === 'air-ticket' ? 'ISB' : 'Islamabad',
+      arrivalCity: nextService === 'air-ticket' ? 'JED' : 'Jeddah',
+      departureDate: prev.departureDate || addDaysIso(14),
+      returnDate: prev.returnDate || addDaysIso(28),
+      adults: prev.adults ?? 1,
+      children: prev.children ?? 0,
+      infants: prev.infants ?? 0,
     }));
   };
 
@@ -193,16 +269,30 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
       }
 
       const occKey = validation.sanitized.occupancy;
+      const sanitized = validation.sanitized;
       setConfirmation({
         referenceCode: payload.referenceCode,
-        serviceType: validation.sanitized.serviceType,
-        serviceLabel: validation.sanitized.serviceLabel,
-        packageTitle: validation.sanitized.packageTitle,
+        serviceType: sanitized.serviceType,
+        serviceLabel: sanitized.serviceLabel,
+        packageTitle: sanitized.packageTitle,
         occupancyLabel: OCCUPANCY_LABELS[occKey].label,
-        travelersCount: validation.sanitized.travelersCount,
-        departureMonth: validation.sanitized.departureMonth,
-        fullName: validation.sanitized.fullName,
-        email: validation.sanitized.email,
+        travelersCount: sanitized.travelersCount,
+        departureMonth: sanitized.departureMonth,
+        fullName: sanitized.fullName,
+        email: sanitized.email,
+        duration: sanitized.duration,
+        departureCity: sanitized.departureCity,
+        arrivalCity: sanitized.arrivalCity,
+        travelersSummary:
+          sanitized.serviceType === 'air-ticket' && sanitized.adults !== undefined
+            ? formatTravelersSummary(
+                sanitized.adults,
+                sanitized.children ?? 0,
+                sanitized.infants ?? 0
+              )
+            : undefined,
+        departureDate: sanitized.departureDate,
+        returnDate: sanitized.returnDate,
       });
     } catch {
       setServerError(
@@ -264,24 +354,49 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
             <dt className="text-xs uppercase tracking-wider text-[#1C2220]/55">
               {confirmation.serviceType === 'umrah-packages'
                 ? 'Accommodation & Pilgrims'
-                : 'Travelers'}
+                : 'Passengers / Travelers'}
             </dt>
             <dd className="mt-1 text-[#1C2220] tabular-nums">
               {confirmation.serviceType === 'umrah-packages'
                 ? `${confirmation.occupancyLabel} · ${confirmation.travelersCount} ${
                     confirmation.travelersCount === 1 ? 'Pilgrim' : 'Pilgrims'
-                  }`
-                : `${confirmation.travelersCount} ${
+                  }${confirmation.duration ? ` · ${confirmation.duration}` : ''}`
+                : confirmation.travelersSummary ??
+                  `${confirmation.travelersCount} ${
                     confirmation.travelersCount === 1 ? 'Traveler' : 'Travelers'
                   }`}
             </dd>
           </div>
           <div>
             <dt className="text-xs uppercase tracking-wider text-[#1C2220]/55">
-              Preferred Window
+              {confirmation.serviceType === 'air-ticket' && confirmation.departureDate
+                ? 'Travel Dates'
+                : 'Preferred Window'}
             </dt>
-            <dd className="mt-1 text-[#1C2220]">{confirmation.departureMonth}</dd>
+            <dd className="mt-1 text-[#1C2220] tabular-nums">
+              {confirmation.serviceType === 'air-ticket' && confirmation.departureDate
+                ? `${confirmation.departureDate}${
+                    confirmation.returnDate ? ` → ${confirmation.returnDate}` : ' (One-Way)'
+                  }`
+                : confirmation.departureMonth}
+            </dd>
           </div>
+          {confirmation.departureCity && confirmation.arrivalCity && (
+            <div className="sm:col-span-2">
+              <dt className="text-xs uppercase tracking-wider text-[#1C2220]/55">
+                {confirmation.serviceType === 'air-ticket'
+                  ? 'Departure → Arrival Airports'
+                  : 'Preferred Route (Pakistan / Saudi Arabia)'}
+              </dt>
+              <dd className="mt-1 text-[#1C2220]">
+                {confirmation.serviceType === 'air-ticket'
+                  ? `${formatAirportWithName(confirmation.departureCity)} → ${formatAirportWithName(
+                      confirmation.arrivalCity
+                    )}`
+                  : `${confirmation.departureCity} → ${confirmation.arrivalCity}`}
+              </dd>
+            </div>
+          )}
         </dl>
 
         <div className="mt-8 pt-6 border-t border-[#0B3D2E]/10">
@@ -369,7 +484,14 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
             <select
               id="inquiry-package"
               value={formData.packageId}
-              onChange={(e) => setFormData({ ...formData, packageId: e.target.value })}
+              onChange={(e) => {
+                const nextId = e.target.value;
+                setFormData({
+                  ...formData,
+                  packageId: nextId,
+                  duration: nextId === 'umrah-15-days' ? '15 Days' : '21 Days',
+                });
+              }}
               className="w-full px-4 py-3 text-sm bg-[#F9F7F2] border border-[#0B3D2E]/20 rounded-sm text-[#1C2220] focus:outline-none focus:border-[#0B3D2E]"
             >
               {UMRAH_PACKAGES.map((pkg) => (
@@ -381,6 +503,90 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
             {errors.packageId && (
               <p className="text-xs text-red-700">{errors.packageId}</p>
             )}
+          </div>
+
+          {/* Duration + City of Pakistan or Saudi Arabia */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 items-end">
+            <div className="space-y-2">
+              <label
+                htmlFor="inquiry-duration"
+                className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#0B3D2E] whitespace-nowrap"
+              >
+                Duration
+              </label>
+              <select
+                id="inquiry-duration"
+                value={formData.duration ?? '21 Days'}
+                onChange={(e) => setFormData({ ...formData, duration: e.target.value })}
+                className="w-full px-3.5 py-3 text-sm bg-[#F9F7F2] border border-[#0B3D2E]/20 rounded-sm text-[#1C2220] focus:outline-none focus:border-[#0B3D2E]"
+              >
+                {UMRAH_DURATIONS.map((dur) => (
+                  <option key={dur} value={dur}>
+                    {dur}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-2">
+              <label
+                htmlFor="inquiry-umrah-departure-city"
+                className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#0B3D2E] whitespace-nowrap"
+              >
+                Departure City
+              </label>
+              <select
+                id="inquiry-umrah-departure-city"
+                value={formData.departureCity ?? 'Islamabad'}
+                onChange={(e) => setFormData({ ...formData, departureCity: e.target.value })}
+                className="w-full px-3.5 py-3 text-sm bg-[#F9F7F2] border border-[#0B3D2E]/20 rounded-sm text-[#1C2220] focus:outline-none focus:border-[#0B3D2E]"
+              >
+                <optgroup label="Pakistan">
+                  {PAKISTAN_CITIES.map((city) => (
+                    <option key={city} value={city}>
+                      {city}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Saudi Arabia">
+                  {SAUDI_CITIES.map((city) => (
+                    <option key={city} value={city}>
+                      {city}
+                    </option>
+                  ))}
+                </optgroup>
+              </select>
+            </div>
+
+            <div className="space-y-2">
+              <label
+                htmlFor="inquiry-umrah-arrival-city"
+                className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#0B3D2E] whitespace-nowrap"
+              >
+                Arrival City
+              </label>
+              <select
+                id="inquiry-umrah-arrival-city"
+                value={formData.arrivalCity ?? 'Jeddah'}
+                onChange={(e) => setFormData({ ...formData, arrivalCity: e.target.value })}
+                className="w-full px-3.5 py-3 text-sm bg-[#F9F7F2] border border-[#0B3D2E]/20 rounded-sm text-[#1C2220] focus:outline-none focus:border-[#0B3D2E]"
+              >
+                <optgroup label="Saudi Arabia">
+                  {SAUDI_CITIES.map((city) => (
+                    <option key={city} value={city}>
+                      {city}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Pakistan">
+                  {PAKISTAN_CITIES.map((city) => (
+                    <option key={city} value={city}>
+                      {city}
+                    </option>
+                  ))}
+                </optgroup>
+              </select>
+            </div>
           </div>
 
           {/* Occupancy + Travelers + Departure */}
@@ -494,57 +700,261 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
             )}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <div className="space-y-2">
-              <label
-                htmlFor="inquiry-travelers"
-                className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#0B3D2E]"
-              >
-                Number of Travelers
-              </label>
-              <input
-                id="inquiry-travelers"
-                type="number"
-                min={1}
-                max={20}
-                value={formData.travelersCount}
-                onChange={(e) =>
-                  setFormData({
-                    ...formData,
-                    travelersCount: Number.parseInt(e.target.value, 10) || 1,
-                  })
-                }
-                className="w-full px-3.5 py-3 text-sm bg-[#F9F7F2] border border-[#0B3D2E]/20 rounded-sm text-[#1C2220] tabular-nums focus:outline-none focus:border-[#0B3D2E]"
-              />
-              {errors.travelersCount && (
-                <p className="text-xs text-red-700">{errors.travelersCount}</p>
-              )}
-            </div>
+          {isAirTicket ? (
+            <>
+              {/* Departure / Arrival Airports (full width so full airport names stay readable) */}
+              <div className="grid grid-cols-1 gap-4">
+                <div className="space-y-2">
+                  <label
+                    htmlFor="inquiry-air-departure"
+                    className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#0B3D2E]"
+                  >
+                    Departure
+                  </label>
+                  <select
+                    id="inquiry-air-departure"
+                    value={formData.departureCity ?? 'ISB'}
+                    onChange={(e) => setFormData({ ...formData, departureCity: e.target.value })}
+                    className="w-full px-3.5 py-3 text-sm bg-[#F9F7F2] border border-[#0B3D2E]/20 rounded-sm text-[#1C2220] focus:outline-none focus:border-[#0B3D2E]"
+                  >
+                    {AIRPORTS.map((airport) => (
+                      <option key={airport.code} value={airport.code}>
+                        {formatAirportWithName(airport.code)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-            <div className="space-y-2">
-              <label
-                htmlFor="inquiry-departure"
-                className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#0B3D2E]"
-              >
-                Preferred Travel Window
-              </label>
-              <select
-                id="inquiry-departure"
-                value={formData.departureMonth}
-                onChange={(e) => setFormData({ ...formData, departureMonth: e.target.value })}
-                className="w-full px-3.5 py-3 text-sm bg-[#F9F7F2] border border-[#0B3D2E]/20 rounded-sm text-[#1C2220] focus:outline-none focus:border-[#0B3D2E]"
-              >
-                {DEPARTURE_WINDOWS.map((month) => (
-                  <option key={month} value={month}>
-                    {month}
-                  </option>
-                ))}
-              </select>
-              {errors.departureMonth && (
-                <p className="text-xs text-red-700">{errors.departureMonth}</p>
-              )}
+                <div className="space-y-2">
+                  <label
+                    htmlFor="inquiry-air-arrival"
+                    className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#0B3D2E]"
+                  >
+                    Arrival
+                  </label>
+                  <select
+                    id="inquiry-air-arrival"
+                    value={formData.arrivalCity ?? 'JED'}
+                    onChange={(e) => setFormData({ ...formData, arrivalCity: e.target.value })}
+                    className="w-full px-3.5 py-3 text-sm bg-[#F9F7F2] border border-[#0B3D2E]/20 rounded-sm text-[#1C2220] focus:outline-none focus:border-[#0B3D2E]"
+                  >
+                    {AIRPORTS.map((airport) => (
+                      <option key={airport.code} value={airport.code}>
+                        {formatAirportWithName(airport.code)}
+                      </option>
+                    ))}
+                  </select>
+                  {errors.arrivalCity && (
+                    <p className="text-xs text-red-700">{errors.arrivalCity}</p>
+                  )}
+                </div>
+              </div>
+
+              {/* Adult / Child / Infant */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 items-end">
+                <div className="space-y-2">
+                  <label
+                    htmlFor="inquiry-adults"
+                    className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#0B3D2E] whitespace-nowrap"
+                  >
+                    Adult (12+ yrs)
+                  </label>
+                  <select
+                    id="inquiry-adults"
+                    value={formData.adults ?? 1}
+                    onChange={(e) => {
+                      const nextAdults = Number(e.target.value);
+                      setFormData((prev) => ({
+                        ...prev,
+                        adults: nextAdults,
+                        infants: Math.min(prev.infants ?? 0, nextAdults),
+                        travelersCount: nextAdults + (prev.children ?? 0) + Math.min(prev.infants ?? 0, nextAdults),
+                      }));
+                    }}
+                    className="w-full px-3.5 py-3 text-sm bg-[#F9F7F2] border border-[#0B3D2E]/20 rounded-sm text-[#1C2220] tabular-nums focus:outline-none focus:border-[#0B3D2E]"
+                  >
+                    {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
+                      <option key={n} value={n}>
+                        {n} {n === 1 ? 'Adult' : 'Adults'}
+                      </option>
+                    ))}
+                  </select>
+                  {errors.adults && <p className="text-xs text-red-700">{errors.adults}</p>}
+                </div>
+
+                <div className="space-y-2">
+                  <label
+                    htmlFor="inquiry-children"
+                    className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#0B3D2E] whitespace-nowrap"
+                  >
+                    Child (2–11 yrs)
+                  </label>
+                  <select
+                    id="inquiry-children"
+                    value={formData.children ?? 0}
+                    onChange={(e) => {
+                      const nextChildren = Number(e.target.value);
+                      setFormData((prev) => ({
+                        ...prev,
+                        children: nextChildren,
+                        travelersCount: (prev.adults ?? 1) + nextChildren + (prev.infants ?? 0),
+                      }));
+                    }}
+                    className="w-full px-3.5 py-3 text-sm bg-[#F9F7F2] border border-[#0B3D2E]/20 rounded-sm text-[#1C2220] tabular-nums focus:outline-none focus:border-[#0B3D2E]"
+                  >
+                    {[0, 1, 2, 3, 4, 5, 6].map((n) => (
+                      <option key={n} value={n}>
+                        {n} {n === 1 ? 'Child' : 'Children'}
+                      </option>
+                    ))}
+                  </select>
+                  {errors.children && <p className="text-xs text-red-700">{errors.children}</p>}
+                </div>
+
+                <div className="space-y-2">
+                  <label
+                    htmlFor="inquiry-infants"
+                    className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#0B3D2E] whitespace-nowrap"
+                  >
+                    Infant (Under 2 yrs)
+                  </label>
+                  <select
+                    id="inquiry-infants"
+                    value={formData.infants ?? 0}
+                    onChange={(e) => {
+                      const nextInfants = Number(e.target.value);
+                      setFormData((prev) => ({
+                        ...prev,
+                        infants: nextInfants,
+                        travelersCount: (prev.adults ?? 1) + (prev.children ?? 0) + nextInfants,
+                      }));
+                    }}
+                    className="w-full px-3.5 py-3 text-sm bg-[#F9F7F2] border border-[#0B3D2E]/20 rounded-sm text-[#1C2220] tabular-nums focus:outline-none focus:border-[#0B3D2E]"
+                  >
+                    {[0, 1, 2, 3, 4]
+                      .filter((n) => n <= (formData.adults ?? 1))
+                      .map((n) => (
+                        <option key={n} value={n}>
+                          {n} {n === 1 ? 'Infant' : 'Infants'}
+                        </option>
+                      ))}
+                  </select>
+                  {errors.infants && <p className="text-xs text-red-700">{errors.infants}</p>}
+                </div>
+              </div>
+
+              {/* 1-Year Calendar Dates */}
+              <div className="space-y-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div className="space-y-2">
+                    <label
+                      htmlFor="inquiry-departure-date"
+                      className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#0B3D2E]"
+                    >
+                      Departure Date
+                    </label>
+                    <input
+                      id="inquiry-departure-date"
+                      type="date"
+                      min={todayIso}
+                      max={maxDateIso}
+                      value={formData.departureDate ?? todayIso}
+                      onChange={(e) => {
+                        const nextDep = e.target.value;
+                        setFormData((prev) => ({
+                          ...prev,
+                          departureDate: nextDep,
+                          departureMonth: nextDep,
+                          returnDate:
+                            prev.returnDate && prev.returnDate < nextDep ? '' : prev.returnDate,
+                        }));
+                      }}
+                      className="w-full px-3.5 py-3 text-sm bg-[#F9F7F2] border border-[#0B3D2E]/20 rounded-sm text-[#1C2220] tabular-nums focus:outline-none focus:border-[#0B3D2E]"
+                    />
+                    {errors.departureDate && (
+                      <p className="text-xs text-red-700">{errors.departureDate}</p>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <label
+                      htmlFor="inquiry-return-date"
+                      className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#0B3D2E]"
+                    >
+                      Return Date (Optional)
+                    </label>
+                    <input
+                      id="inquiry-return-date"
+                      type="date"
+                      min={formData.departureDate || todayIso}
+                      max={maxDateIso}
+                      value={formData.returnDate ?? ''}
+                      onChange={(e) => setFormData({ ...formData, returnDate: e.target.value })}
+                      className="w-full px-3.5 py-3 text-sm bg-[#F9F7F2] border border-[#0B3D2E]/20 rounded-sm text-[#1C2220] tabular-nums focus:outline-none focus:border-[#0B3D2E]"
+                    />
+                    {errors.returnDate && (
+                      <p className="text-xs text-red-700">{errors.returnDate}</p>
+                    )}
+                  </div>
+                </div>
+                <p className="text-xs text-[#1C2220]/60">
+                  1-year calendar available ({todayIso} to {maxDateIso})
+                </p>
+              </div>
+            </>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div className="space-y-2">
+                <label
+                  htmlFor="inquiry-travelers"
+                  className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#0B3D2E]"
+                >
+                  Number of Travelers
+                </label>
+                <input
+                  id="inquiry-travelers"
+                  type="number"
+                  min={1}
+                  max={20}
+                  value={formData.travelersCount}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      travelersCount: Number.parseInt(e.target.value, 10) || 1,
+                    })
+                  }
+                  className="w-full px-3.5 py-3 text-sm bg-[#F9F7F2] border border-[#0B3D2E]/20 rounded-sm text-[#1C2220] tabular-nums focus:outline-none focus:border-[#0B3D2E]"
+                />
+                {errors.travelersCount && (
+                  <p className="text-xs text-red-700">{errors.travelersCount}</p>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <label
+                  htmlFor="inquiry-departure"
+                  className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#0B3D2E]"
+                >
+                  Preferred Travel Window
+                </label>
+                <select
+                  id="inquiry-departure"
+                  value={formData.departureMonth}
+                  onChange={(e) => setFormData({ ...formData, departureMonth: e.target.value })}
+                  className="w-full px-3.5 py-3 text-sm bg-[#F9F7F2] border border-[#0B3D2E]/20 rounded-sm text-[#1C2220] focus:outline-none focus:border-[#0B3D2E]"
+                >
+                  {DEPARTURE_WINDOWS.map((month) => (
+                    <option key={month} value={month}>
+                      {month}
+                    </option>
+                  ))}
+                </select>
+                {errors.departureMonth && (
+                  <p className="text-xs text-red-700">{errors.departureMonth}</p>
+                )}
+              </div>
             </div>
-          </div>
+          )}
         </>
       )}
 

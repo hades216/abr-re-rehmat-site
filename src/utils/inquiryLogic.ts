@@ -31,6 +31,14 @@ export interface InquiryInput {
   departureMonth: string;
   passportReady: boolean;
   notes?: string;
+  duration?: string;
+  departureCity?: string;
+  arrivalCity?: string;
+  adults?: number;
+  children?: number;
+  infants?: number;
+  departureDate?: string;
+  returnDate?: string;
 }
 
 export interface SanitizedInquiry {
@@ -48,6 +56,14 @@ export interface SanitizedInquiry {
   passportReady: boolean;
   notes: string;
   estimatedTotalPkr: number;
+  duration?: string;
+  departureCity?: string;
+  arrivalCity?: string;
+  adults?: number;
+  children?: number;
+  infants?: number;
+  departureDate?: string;
+  returnDate?: string;
 }
 
 export interface ValidationResult {
@@ -143,12 +159,68 @@ export function validateInquiry(input: Partial<InquiryInput>): ValidationResult 
     errors.occupancy = 'Please choose Sharing, Quad, Triple, or Double room sharing.';
   }
 
-  const travelersCount = Number(input.travelersCount);
-  if (!Number.isInteger(travelersCount) || travelersCount < 1 || travelersCount > 20) {
+  const isAirTicket = serviceType === 'air-ticket';
+  const duration = (input.duration ?? '').trim();
+  const departureCity = (input.departureCity ?? '').trim();
+  const arrivalCity = (input.arrivalCity ?? '').trim();
+  const departureDate = (input.departureDate ?? '').trim();
+  const returnDate = (input.returnDate ?? '').trim();
+
+  const safeAdults =
+    input.adults !== undefined ? Number(input.adults) : undefined;
+  const safeChildren =
+    input.children !== undefined ? Number(input.children) : undefined;
+  const safeInfants =
+    input.infants !== undefined ? Number(input.infants) : undefined;
+
+  if (isAirTicket) {
+    if (departureCity && arrivalCity && departureCity === arrivalCity) {
+      errors.arrivalCity = 'Arrival airport must be different from departure airport.';
+    }
+    if (!departureDate) {
+      errors.departureDate = 'Please select a departure date.';
+    }
+    if (returnDate && departureDate && returnDate < departureDate) {
+      errors.returnDate = 'Return date must be on or after the departure date.';
+    }
+    if (
+      safeAdults !== undefined &&
+      (!Number.isInteger(safeAdults) || safeAdults < 1 || safeAdults > 9)
+    ) {
+      errors.adults = 'Adults must be between 1 and 9.';
+    }
+    if (
+      safeChildren !== undefined &&
+      (!Number.isInteger(safeChildren) || safeChildren < 0 || safeChildren > 6)
+    ) {
+      errors.children = 'Children must be between 0 and 6.';
+    }
+    if (
+      safeInfants !== undefined &&
+      (!Number.isInteger(safeInfants) ||
+        safeInfants < 0 ||
+        safeInfants > (safeAdults ?? 1))
+    ) {
+      errors.infants = 'Infants cannot exceed the number of adults.';
+    }
+  }
+
+  const effectiveTravelersCount =
+    isAirTicket && safeAdults !== undefined
+      ? safeAdults + (safeChildren ?? 0) + (safeInfants ?? 0)
+      : Number(input.travelersCount);
+
+  if (
+    !Number.isInteger(effectiveTravelersCount) ||
+    effectiveTravelersCount < 1 ||
+    effectiveTravelersCount > 20
+  ) {
     errors.travelersCount = 'Number of travelers must be between 1 and 20.';
   }
 
-  const departureMonth = (input.departureMonth ?? '').trim();
+  const rawDepartureMonth = (input.departureMonth ?? '').trim();
+  const departureMonth =
+    rawDepartureMonth || (isAirTicket && departureDate ? departureDate : '');
   if (!departureMonth) {
     errors.departureMonth = 'Please select your preferred departure window.';
   }
@@ -165,7 +237,7 @@ export function validateInquiry(input: Partial<InquiryInput>): ValidationResult 
   }
 
   const estimate = isUmrah
-    ? calculatePackageEstimate(pkg.id, occupancy, travelersCount)
+    ? calculatePackageEstimate(pkg.id, occupancy, effectiveTravelersCount)
     : null;
 
   return {
@@ -181,11 +253,19 @@ export function validateInquiry(input: Partial<InquiryInput>): ValidationResult 
       packageId: pkg.id,
       packageTitle: isUmrah ? pkg.title : `${SERVICE_LABELS[serviceType]} — ${serviceOption}`,
       occupancy,
-      travelersCount,
+      travelersCount: effectiveTravelersCount,
       departureMonth,
       passportReady: Boolean(input.passportReady),
       notes,
       estimatedTotalPkr: estimate ? estimate.totalPkr : 0,
+      ...(duration ? { duration } : {}),
+      ...(departureCity ? { departureCity } : {}),
+      ...(arrivalCity ? { arrivalCity } : {}),
+      ...(isAirTicket && safeAdults !== undefined ? { adults: safeAdults } : {}),
+      ...(isAirTicket && safeChildren !== undefined ? { children: safeChildren } : {}),
+      ...(isAirTicket && safeInfants !== undefined ? { infants: safeInfants } : {}),
+      ...(isAirTicket && departureDate ? { departureDate } : {}),
+      ...(isAirTicket && returnDate ? { returnDate } : {}),
     },
   };
 }

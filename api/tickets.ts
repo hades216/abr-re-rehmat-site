@@ -1,5 +1,9 @@
 import { SCHEDULED_FLIGHTS } from '../src/data/flightRoutes.ts';
 import {
+  buildTicketEmail,
+  sendBookingNotificationEmail,
+} from '../src/utils/emailNotifier.ts';
+import {
   generateTicketReferenceCode,
   validateTicketBooking,
 } from '../src/utils/ticketingLogic.ts';
@@ -74,10 +78,14 @@ export async function POST(request: Request): Promise<Response> {
     ...validation.sanitized,
   };
 
+  const emailResult = await sendBookingNotificationEmail(buildTicketEmail(record));
+
   return Response.json(
     {
       referenceCode,
       status: 'received',
+      emailSent: emailResult.sent,
+      notificationEmail: emailResult.recipient,
       booking: record,
     },
     { status: 201, headers: { 'Cache-Control': 'no-store' } }

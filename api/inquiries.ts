@@ -1,3 +1,7 @@
+import {
+  buildInquiryEmail,
+  sendBookingNotificationEmail,
+} from '../src/utils/emailNotifier.ts';
 import { generateReferenceCode, validateInquiry } from '../src/utils/inquiryLogic.ts';
 
 const MAX_BODY_BYTES = 100 * 1024;
@@ -60,10 +64,14 @@ export async function POST(request: Request): Promise<Response> {
     ...validation.sanitized,
   };
 
+  const emailResult = await sendBookingNotificationEmail(buildInquiryEmail(record));
+
   return Response.json(
     {
       referenceCode,
       status: 'received',
+      emailSent: emailResult.sent,
+      notificationEmail: emailResult.recipient,
       inquiry: record,
     },
     { status: 201, headers: { 'Cache-Control': 'no-store' } }

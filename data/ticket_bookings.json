@@ -1,0 +1,24 @@
+[
+  {
+    "referenceCode": "AKT-202612-8262",
+    "createdAt": "2026-12-26T17:04:36.020Z",
+    "passengerName": "Rehmat Ali",
+    "passportNumber": "FR567894",
+    "email": "rehmat@example.pk",
+    "phone": "+92 308 0002945",
+    "origin": "ISB",
+    "destination": "DXB",
+    "tripType": "return",
+    "departureDate": "2027-01-12",
+    "returnDate": "2027-02-02",
+    "adults": 2,
+    "children": 0,
+    "infants": 0,
+    "cabinClass": "economy",
+    "flightId": "ek-isb-dxb-direct",
+    "airline": "Emirates",
+    "flightNumber": "EK 615",
+    "notes": "",
+    "totalFarePkr": 335664
+  }
+]
